@@ -1,6 +1,16 @@
 
-const SUPABASE_URL = "https://abjbfezftjzsgdgrjmyd.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BtPQeuGDDWu_siUv2eW9-w_WYQxcluR";
+// ==========================================
+// UNIVERSE - BACKEND JAVASCRIPT
+// ==========================================
+
+
+// 1. SUPABASE CONFIGURATION
+
+const SUPABASE_URL =
+    "https://abjbfezftjzsgdgrjmyd.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_BtPQeuGDDWu_siUv2eW9-w_WYQxcluR";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -9,192 +19,890 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("UniVerse connected to Supabase!");
 
-const registrationForm = document.getElementById("registrationForm");
-const verifyOtpBtn = document.getElementById("verifyOtpBtn");
 
-let studentDetails = {};
+// 2. GET HTML ELEMENTS
 
-registrationForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+const registrationSection =
+    document.getElementById("registrationSection");
 
-    studentDetails = {
-        name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        mobile: document.getElementById("mobile").value.trim(),
-        branch: document.getElementById("branch").value,
-        year: document.getElementById("year").value
+const registrationForm =
+    document.getElementById("registrationForm");
+
+const loginForm =
+    document.getElementById("loginForm");
+
+const registerBox =
+    document.getElementById("registerBox");
+
+const loginBox =
+    document.getElementById("loginBox");
+
+const showRegisterBtn =
+    document.getElementById("showRegisterBtn");
+
+const showLoginBtn =
+    document.getElementById("showLoginBtn");
+
+const authMessage =
+    document.getElementById("authMessage");
+
+const dashboard =
+    document.getElementById("dashboard");
+
+const studentWelcome =
+    document.getElementById("studentWelcome");
+
+const studentDetails =
+    document.getElementById("studentDetails");
+
+const eventsContainer =
+    document.getElementById("eventsContainer");
+
+const remindersContainer =
+    document.getElementById("remindersContainer");
+
+const logoutBtn =
+    document.getElementById("logoutBtn");
+
+
+// 3. APPLICATION STATE
+
+let currentProfile = null;
+let handledSessionUserId = null;
+
+
+// 4. HELPER FUNCTIONS
+
+function showMessage(message, isError = false) {
+
+    authMessage.textContent = message;
+
+    authMessage.style.color =
+        isError ? "#dc2626" : "#15803d";
+}
+
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]
+    );
+}
+
+
+function formatDate(dateValue) {
+
+    if (!dateValue) {
+        return "Not specified";
+    }
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+    }
+
+    return date.toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+
+function safeRegistrationURL(url) {
+
+    if (!url) {
+        return null;
+    }
+
+    try {
+
+        const parsedURL = new URL(url);
+
+        if (
+            parsedURL.protocol === "https:" ||
+            parsedURL.protocol === "http:"
+        ) {
+            return parsedURL.href;
+        }
+
+    } catch (error) {
+        return null;
+    }
+
+    return null;
+}
+
+
+// 5. SWITCH BETWEEN REGISTER AND LOGIN
+
+showRegisterBtn.addEventListener("click", function () {
+
+    registerBox.hidden = false;
+    loginBox.hidden = true;
+
+    showMessage("");
+
+});
+
+
+showLoginBtn.addEventListener("click", function () {
+
+    registerBox.hidden = true;
+    loginBox.hidden = false;
+
+    showMessage("");
+
+});
+
+
+// 6. STUDENT REGISTRATION
+
+registrationForm.addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        const studentDetailsData = {
+
+            full_name:
+                document.getElementById("name").value.trim(),
+
+            email:
+                document.getElementById("email").value
+                    .trim().toLowerCase(),
+
+            mobile:
+                document.getElementById("mobile").value.trim(),
+
+            branch:
+                document.getElementById("branch").value,
+
+            study_year:
+                document.getElementById("year").value
+
+        };
+
+
+        if (
+            !/^\d{10}$/.test(studentDetailsData.mobile)
+        ) {
+
+            showMessage(
+                "Please enter a valid 10-digit mobile number.",
+                true
+            );
+
+            return;
+        }
+
+
+        if (
+            !studentDetailsData.full_name ||
+            !studentDetailsData.branch ||
+            !studentDetailsData.study_year
+        ) {
+
+            showMessage(
+                "Please complete all registration fields.",
+                true
+            );
+
+            return;
+        }
+
+
+        showMessage("Sending your registration link...");
+
+
+        try {
+
+            // Keep registration details until authentication.
+            localStorage.setItem(
+                "pendingStudentDetails",
+                JSON.stringify(studentDetailsData)
+            );
+
+
+            const { data, error } =
+                await supabaseClient.auth.signInWithOtp({
+
+                    email: studentDetailsData.email,
+
+                    options: {
+
+                        shouldCreateUser: true,
+
+                        emailRedirectTo:
+                            window.location.origin +
+                            window.location.pathname
+
+                    }
+
+                });
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            showMessage(
+                "Registration link sent! Check your email and open the verification link in this browser."
+            );
+
+            console.log("Registration link requested.");
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Registration failed.",
+                true
+            );
+
+        }
+
+    }
+);
+
+
+// 7. EXISTING STUDENT LOGIN
+
+loginForm.addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("loginEmail")
+                .value.trim().toLowerCase();
+
+
+        if (!email) {
+
+            showMessage(
+                "Please enter your registered email.",
+                true
+            );
+
+            return;
+        }
+
+
+        showMessage("Sending your login link...");
+
+
+        try {
+
+            const { error } =
+                await supabaseClient.auth.signInWithOtp({
+
+                    email: email,
+
+                    options: {
+
+                        shouldCreateUser: false,
+
+                        emailRedirectTo:
+                            window.location.origin +
+                            window.location.pathname
+
+                    }
+
+                });
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            showMessage(
+                "Login link sent! Check your email and open the link in this browser."
+            );
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Login failed.",
+                true
+            );
+
+        }
+
+    }
+);
+
+
+// 8. SAVE STUDENT PROFILE
+
+async function saveStudentProfile(user) {
+
+    const storedDetails =
+        localStorage.getItem("pendingStudentDetails");
+
+
+    if (!storedDetails) {
+        return;
+    }
+
+
+    let details;
+
+    try {
+
+        details = JSON.parse(storedDetails);
+
+    } catch (error) {
+
+        console.error("Invalid saved registration details.");
+
+        localStorage.removeItem("pendingStudentDetails");
+
+        return;
+    }
+
+
+    if (
+        details.email?.toLowerCase() !==
+        user.email?.toLowerCase()
+    ) {
+        return;
+    }
+
+
+    const profileData = {
+
+        id: user.id,
+
+        full_name: details.full_name,
+
+        email: user.email,
+
+        mobile: details.mobile,
+
+        branch: details.branch,
+
+        study_year: details.study_year
+
     };
 
-    const { error } = await supabaseClient.auth.signInWithOtp({
-        email: studentDetails.email,
-        options: {
-            shouldCreateUser: true
-        }
-    });
 
-    const message = document.getElementById("authMessage");
-
-    if (error) {
-        message.textContent = "Error: " + error.message;
-        return;
-    }
-
-    document.getElementById("otpSection").hidden = false;
-    message.textContent = "OTP request sent. Check your email.";
-});
-
-verifyOtpBtn.addEventListener("click", async function () {
-    const otp = document.getElementById("otp").value.trim();
-    const message = document.getElementById("authMessage");
-
-    if (!/^\d{6}$/.test(otp)) {
-        message.textContent = "Please enter a valid 6-digit OTP.";
-        return;
-    }
-
-    const { data, error } = await supabaseClient.auth.verifyOtp({
-        email: studentDetails.email,
-        token: otp,
-        type: "email"
-    });
-
-    if (error) {
-        message.textContent = "Verification failed: " + error.message;
-        return;
-    }
-
-    const user = data.user;
-
-    const { error: profileError } = await supabaseClient
+    const { error } = await supabaseClient
         .from("profiles")
-        .upsert({
-            id: user.id,
-            full_name: studentDetails.name,
-            branch: studentDetails.branch,
-            study_year: studentDetails.year,
-            mobile: studentDetails.mobile,
-            email: studentDetails.email
+        .upsert(profileData, {
+            onConflict: "id"
         });
 
-    if (profileError) {
-        message.textContent = "Profile saving failed: " + profileError.message;
-        return;
+
+    if (error) {
+
+        console.error(
+            "Profile saving error:",
+            error.message
+        );
+
+        throw error;
     }
 
-    document.getElementById("registrationSection").hidden = true;
-    document.getElementById("dashboard").hidden = false;
 
-    document.getElementById("studentWelcome").textContent =
-        "Welcome, " + studentDetails.name + "!";
+    localStorage.removeItem("pendingStudentDetails");
 
-    document.getElementById("studentDetails").textContent =
-        studentDetails.branch + " | Year " + studentDetails.year;
-loadEvents();
-    message.textContent = "Registration successful!";
-});
+    console.log("Student profile saved successfully.");
 
-// LOAD UPCOMING EVENTS
+}
 
 
-// LOAD UPCOMING EVENTS
+// 9. FETCH STUDENT PROFILE
 
-async function loadEvents() {
-
-    const eventsContainer = document.getElementById("eventsContainer");
-    const remindersContainer = document.getElementById("remindersContainer");
-
-    eventsContainer.innerHTML = "Loading events...";
-    remindersContainer.innerHTML = "";
+async function getStudentProfile(user) {
 
     const { data, error } = await supabaseClient
-        .from("events")
+        .from("profiles")
         .select("*")
-        .order("start_at", { ascending: true });
+        .eq("id", user.id)
+        .maybeSingle();
+
 
     if (error) {
-        eventsContainer.textContent = "Unable to load events.";
-        console.error("Events error:", error.message);
+
+        console.error(
+            "Profile fetching error:",
+            error.message
+        );
+
+        throw error;
+    }
+
+
+    return data;
+
+}
+
+
+// 10. DISPLAY STUDENT PROFILE
+
+function displayStudentProfile(profile) {
+
+    studentWelcome.textContent =
+        `Welcome, ${profile.full_name}!`;
+
+
+    studentDetails.innerHTML = `
+
+        <div class="profile-information">
+
+            <p>
+                <strong>Name:</strong>
+                ${escapeHTML(profile.full_name)}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                ${escapeHTML(profile.email)}
+            </p>
+
+            <p>
+                <strong>Mobile:</strong>
+                ${escapeHTML(profile.mobile)}
+            </p>
+
+            <p>
+                <strong>Branch:</strong>
+                ${escapeHTML(profile.branch)}
+            </p>
+
+            <p>
+                <strong>Year:</strong>
+                ${escapeHTML(profile.study_year)}
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+// 11. FETCH AND DISPLAY EVENTS
+
+async function loadEvents(profile) {
+
+    eventsContainer.textContent = "Loading events...";
+
+    remindersContainer.textContent =
+        "Loading reminders...";
+
+
+    const { data: events, error } =
+        await supabaseClient
+            .from("events")
+            .select("*")
+            .order("start_at", {
+                ascending: true
+            });
+
+
+    if (error) {
+
+        console.error(
+            "Event loading error:",
+            error.message
+        );
+
+        eventsContainer.textContent =
+            "Unable to load events. Please try again later.";
+
+        remindersContainer.textContent =
+            "Reminders are currently unavailable.";
+
         return;
     }
 
-    if (!data || data.length === 0) {
-        eventsContainer.innerHTML =
-            "<p>No upcoming events available right now. Check back soon!</p>";
 
-        remindersContainer.textContent =
-            "No upcoming registration deadlines.";
+    const now = new Date();
+
+
+    // Filter events by branch, year and date.
+
+    const relevantEvents = (events || []).filter(
+        event => {
+
+            const eventDate = new Date(event.start_at);
+
+            const branchMatches =
+                !event.branch ||
+                event.branch === "All" ||
+                event.branch === profile.branch;
+
+            const yearMatches =
+                !event.study_year ||
+                event.study_year === "All" ||
+                String(event.study_year) ===
+                    String(profile.study_year);
+
+            return (
+                !Number.isNaN(eventDate.getTime()) &&
+                eventDate >= now &&
+                branchMatches &&
+                yearMatches
+            );
+
+        }
+    );
+
+
+    if (relevantEvents.length === 0) {
+
+        eventsContainer.innerHTML = `
+            <p>
+                No upcoming events are currently available
+                for your branch and year.
+            </p>
+        `;
+
+        remindersContainer.innerHTML = `
+            <p>No upcoming registration deadlines.</p>
+        `;
 
         return;
     }
 
-    // DISPLAY EVENT CARDS
 
-    eventsContainer.innerHTML = "";
+    let eventHTML = "";
+    let reminderHTML = "";
 
-    data.forEach(event => {
 
-        const eventCard = document.createElement("div");
+    relevantEvents.forEach(event => {
 
-        eventCard.className = "event-card";
+        const deadline =
+            event.registration_deadline
+                ? new Date(event.registration_deadline)
+                : null;
 
-        const title = document.createElement("h3");
-        title.textContent = event.title;
 
-        const description = document.createElement("p");
-        description.textContent = event.description || "";
+        const deadlineValid =
+            deadline &&
+            !Number.isNaN(deadline.getTime());
 
-        const venue = document.createElement("p");
-        venue.textContent = "Venue: " + event.venue;
 
-        const date = document.createElement("p");
-        date.textContent =
-            "Date: " + new Date(event.start_at).toLocaleString();
+        const registrationOpen =
+            !deadlineValid || deadline >= now;
 
-        const deadline = document.createElement("p");
-        deadline.textContent =
-            "Registration Deadline: " +
-            (event.registration_deadline
-                ? new Date(event.registration_deadline).toLocaleString()
-                : "Not specified");
 
-        eventCard.appendChild(title);
-        eventCard.appendChild(description);
-        eventCard.appendChild(venue);
-        eventCard.appendChild(date);
-        eventCard.appendChild(deadline);
+        const registrationURL =
+            safeRegistrationURL(event.registration_url);
 
-        eventsContainer.appendChild(eventCard);
+
+        eventHTML += `
+
+            <article class="event-card">
+
+                <h4>${escapeHTML(event.title)}</h4>
+
+                <p>
+                    ${escapeHTML(event.description || "No description available.")}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    ${escapeHTML(event.venue)}
+                </p>
+
+                <p>
+                    <strong>Event Date:</strong>
+                    ${formatDate(event.start_at)}
+                </p>
+
+                <p>
+                    <strong>Registration Deadline:</strong>
+                    ${
+                        deadlineValid
+                            ? formatDate(event.registration_deadline)
+                            : "Not specified"
+                    }
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${
+                        registrationOpen
+                            ? "Registration Open"
+                            : "Registration Closed"
+                    }
+                </p>
+
+                ${
+                    registrationURL && registrationOpen
+                        ? `
+                            <a
+                                href="${escapeHTML(registrationURL)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Register for Event
+                            </a>
+                        `
+                        : ""
+                }
+
+            </article>
+
+        `;
+
+
+        if (
+            deadlineValid &&
+            deadline >= now
+        ) {
+
+            reminderHTML += `
+
+                <div class="reminder-card">
+
+                    <h4>${escapeHTML(event.title)}</h4>
+
+                    <p>
+                        Registration deadline:
+                        ${formatDate(event.registration_deadline)}
+                    </p>
+
+                </div>
+
+            `;
+
+        }
 
     });
 
-    // DISPLAY REGISTRATION DEADLINE REMINDERS
 
-    const upcomingDeadlines = data.filter(event => {
-        return event.registration_deadline &&
-            new Date(event.registration_deadline) > new Date();
-    });
+    eventsContainer.innerHTML = eventHTML;
 
-    if (upcomingDeadlines.length === 0) {
 
-        remindersContainer.textContent =
-            "No upcoming registration deadlines.";
+    remindersContainer.innerHTML =
+        reminderHTML ||
+        "<p>No upcoming registration deadlines.</p>";
 
-    } else {
+}
 
-        upcomingDeadlines.forEach(event => {
 
-            const reminder = document.createElement("div");
+// 12. SHOW DASHBOARD
 
-            reminder.className = "reminder-card";
+async function showDashboard(user) {
 
-            reminder.textContent =
-                event.title + " — Register before " +
-                new Date(event.registration_deadline).toLocaleString();
+    if (handledSessionUserId === user.id) {
+        return;
+    }
 
-            remindersContainer.appendChild(reminder);
 
-        });
+    handledSessionUserId = user.id;
+
+
+    try {
+
+        registrationSection.hidden = true;
+
+        dashboard.hidden = false;
+
+
+        // Save registration details if available.
+
+        await saveStudentProfile(user);
+
+
+        // Fetch profile from Supabase.
+
+        const profile = await getStudentProfile(user);
+
+
+        if (!profile) {
+
+            dashboard.hidden = true;
+
+            registrationSection.hidden = false;
+
+            showMessage(
+                "Student profile not found. Please register first or contact support.",
+                true
+            );
+
+            handledSessionUserId = null;
+
+            return;
+        }
+
+
+        currentProfile = profile;
+
+
+        displayStudentProfile(profile);
+
+
+        await loadEvents(profile);
+
+
+        console.log(
+            "Student dashboard loaded successfully."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard error:",
+            error
+        );
+
+
+        dashboard.hidden = true;
+
+        registrationSection.hidden = false;
+
+        showMessage(
+            error.message ||
+            "Unable to load your dashboard.",
+            true
+        );
+
+
+        handledSessionUserId = null;
 
     }
 
 }
+
+
+// 13. AUTHENTICATION SESSION LISTENER
+
+supabaseClient.auth.onAuthStateChange(
+    async function (event, session) {
+
+        if (session?.user) {
+
+            // Avoid running Supabase queries directly
+            // inside the authentication callback.
+
+            setTimeout(() => {
+                showDashboard(session.user);
+            }, 0);
+
+        } else {
+
+            handledSessionUserId = null;
+
+            currentProfile = null;
+
+            dashboard.hidden = true;
+
+            registrationSection.hidden = false;
+
+        }
+
+    }
+);
+
+
+// 14. CHECK EXISTING SESSION
+
+async function checkExistingSession() {
+
+    const {
+        data: { session },
+        error
+    } = await supabaseClient.auth.getSession();
+
+
+    if (error) {
+
+        console.error(
+            "Session checking error:",
+            error.message
+        );
+
+        return;
+    }
+
+
+    if (session?.user) {
+
+        await showDashboard(session.user);
+
+    }
+
+}
+
+
+// 15. LOGOUT
+
+logoutBtn.addEventListener(
+    "click",
+    async function () {
+
+        logoutBtn.disabled = true;
+
+        logoutBtn.textContent = "Logging out...";
+
+
+        try {
+
+            const { error } =
+                await supabaseClient.auth.signOut();
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            currentProfile = null;
+
+            handledSessionUserId = null;
+
+
+            dashboard.hidden = true;
+
+            registrationSection.hidden = false;
+
+            registerBox.hidden = false;
+
+            loginBox.hidden = true;
+
+            registrationForm.reset();
+
+            loginForm.reset();
+
+            showMessage("You have successfully logged out.");
+
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Logout failed.",
+                true
+            );
+
+        } finally {
+
+            logoutBtn.disabled = false;
+
+            logoutBtn.textContent = "Logout";
+
+        }
+
+    }
+);
+
+
+// 16. START APPLICATION
+
+checkExistingSession();
+
