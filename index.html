@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UniVerse | Your College, Your Community</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <h1>UniVerse</h1>
+        <p>Your College, Your Community</p>
+    </header>
+
+    <!-- Welcome Section -->
+    <section class="welcome">
+        <h2>Welcome to UniVerse!</h2>
+        <p>Discover events, opportunities and people who share your interests.</p>
+    </section>
+
+    
+<!-- Registration Form -->
+<section class="registration" id="registrationSection">
+
+    <h2>Student Registration</h2>
+
+    <form id="registrationForm">
+
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile" placeholder="Enter your mobile number" required>
+
+        <label>Branch</label>
+        <select id="branch" required>
+            <option value="">Select your branch</option>
+            <option value="CSE">Computer Science</option>
+            <option value="IT">Information Technology</option>
+            <option value="ECE">Electronics</option>
+            <option value="ME">Mechanical</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Year of Study</label>
+        <select id="year" required>
+            <option value="">Select your year</option>
+            <option value="1">First Year</option>
+            <option value="2">Second Year</option>
+            <option value="3">Third Year</option>
+            <option value="4">Fourth Year</option>
+        </select>
+
+        <button type="submit">Send OTP</button>
+
+    </form>
+
+    <div id="otpSection" hidden>
+        <h3>Verify Your Email</h3>
+        <p>Enter the 6-digit OTP sent to your email.</p>
+
+        <input type="text" id="otp" maxlength="6"
+               inputmode="numeric" placeholder="Enter OTP">
+
+        <button type="button" id="verifyOtpBtn">Verify OTP</button>
+    </div>
+
+    <p id="authMessage"></p>
+
+</section>
+
+    <!-- Student Dashboard -->
+    <section id="dashboard" class="dashboard" hidden>
+
+        <h2 id="studentWelcome">Your Dashboard</h2>
+
+        <p>Here are opportunities selected for you.</p>
+
+        <div id="studentDetails"></div>
+
+        <h3>Upcoming Events</h3>
+
+        <div id="eventsContainer"></div>
+
+        <h3>Registration Deadline Reminders</h3>
+
+        <div id="remindersContainer"></div>
+
+    </section>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+
+</html>
