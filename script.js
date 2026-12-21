@@ -241,10 +241,8 @@ registrationForm.addEventListener(
 
                         shouldCreateUser: true,
 
-                        emailRedirectTo:
-                            window.location.origin +
-                            window.location.pathname
-
+                       emailRedirectTo:
+                            "https://universe-chi-lyart.vercel.app/"
                     }
 
                 });
