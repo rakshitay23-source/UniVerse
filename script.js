@@ -6,19 +6,6 @@
 
 // 1. SUPABASE CONFIGURATION
 
-const SUPABASE_URL =
-    "https://abjbfezftjzsgdgrjmyd.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_BtPQeuGDDWu_siUv2eW9-w_WYQxcluR";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-
-console.log("UniVerse connected to Supabase!");
-
 
 // 2. GET HTML ELEMENTS
 
@@ -35,7 +22,20 @@ const registerBox =
     document.getElementById("registerBox");
 
 const loginBox =
-    document.getElementById("loginBox");
+    document.getElementById("loginBox");const SUPABASE_URL =
+    "https://abjbfezftjzsgdgrjmyd.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_BtPQeuGDDWu_siUv2eW9-w_WYQxcluR";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+console.log("UniVerse connected to Supabase!");
+
+
 
 const showRegisterBtn =
     document.getElementById("showRegisterBtn");
@@ -450,12 +450,12 @@ async function getStudentProfile(user) {
 
 
 // 10. DISPLAY STUDENT PROFILE
+// 10. DISPLAY STUDENT PROFILE
 
 function displayStudentProfile(profile) {
 
     studentWelcome.textContent =
         `Welcome, ${profile.full_name}!`;
-
 
     studentDetails.innerHTML = `
 
@@ -463,27 +463,27 @@ function displayStudentProfile(profile) {
 
             <p>
                 <strong>Name:</strong>
-                ${escapeHTML(profile.full_name)}
+                ${escapeHTML(profile.full_name || "Not available")}
             </p>
 
             <p>
                 <strong>Email:</strong>
-                ${escapeHTML(profile.email)}
+                ${escapeHTML(profile.email || "Not available")}
             </p>
 
             <p>
                 <strong>Mobile:</strong>
-                ${escapeHTML(profile.mobile)}
+                ${escapeHTML(profile.mobile || "Not available")}
             </p>
 
             <p>
                 <strong>Branch:</strong>
-                ${escapeHTML(profile.branch)}
+                ${escapeHTML(profile.branch || "Not available")}
             </p>
 
             <p>
                 <strong>Year:</strong>
-                ${escapeHTML(profile.study_year)}
+                ${escapeHTML(profile.study_year || "Not available")}
             </p>
 
         </div>
@@ -603,61 +603,71 @@ async function loadEvents(profile) {
             safeRegistrationURL(event.registration_url);
 
 
-        eventHTML += `
+        
+eventHTML += `
 
-            <article class="event-card">
+    <article class="event-card">
 
-                <h4>${escapeHTML(event.title)}</h4>
+        <h4>${escapeHTML(event.title)}</h4>
 
-                <p>
-                    ${escapeHTML(event.description || "No description available.")}
-                </p>
+        <p>
+            ${escapeHTML(event.description || "No description available.")}
+        </p>
 
-                <p>
-                    <strong>Venue:</strong>
-                    ${escapeHTML(event.venue)}
-                </p>
+        <p>
+            <strong>Venue:</strong>
+            ${escapeHTML(event.venue)}
+        </p>
 
-                <p>
-                    <strong>Event Date:</strong>
-                    ${formatDate(event.start_at)}
-                </p>
+        <p>
+            <strong>Event Date:</strong>
+            ${formatDate(event.start_at)}
+        </p>
 
-                <p>
-                    <strong>Registration Deadline:</strong>
-                    ${
-                        deadlineValid
-                            ? formatDate(event.registration_deadline)
-                            : "Not specified"
-                    }
-                </p>
+        <p>
+            <strong>Registration Deadline:</strong>
+            ${
+                deadlineValid
+                    ? formatDate(event.registration_deadline)
+                    : "Not specified"
+            }
+        </p>
 
-                <p>
-                    <strong>Status:</strong>
-                    ${
-                        registrationOpen
-                            ? "Registration Open"
-                            : "Registration Closed"
-                    }
-                </p>
+        <p>
+            <strong>Status:</strong>
+            ${
+                registrationOpen
+                    ? "Registration Open"
+                    : "Registration Closed"
+            }
+        </p>
 
-                ${
-                    registrationURL && registrationOpen
-                        ? `
-                            <a
-                                href="${escapeHTML(registrationURL)}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Register for Event
-                            </a>
-                        `
-                        : ""
-                }
+        <button
+            type="button"
+            class="view-event-btn"
+            data-event-id="${escapeHTML(event.id)}"
+        >
+            View Details
+        </button>
 
-            </article>
+        ${
+            registrationURL && registrationOpen
+                ? `
+                    <a
+                        href="${escapeHTML(registrationURL)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Register for Event
+                    </a>
+                `
+                : ""
+        }
 
-        `;
+    </article>
+
+`;
+
 
 
         if (
@@ -685,7 +695,44 @@ async function loadEvents(profile) {
     });
 
 
+
+
     eventsContainer.innerHTML = eventHTML;
+  // EVENT DETAILS POPUP
+
+const viewEventButtons =
+    eventsContainer.querySelectorAll(".view-event-btn");
+
+viewEventButtons.forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        const selectedEvent = relevantEvents.find(
+            event => String(event.id) === this.dataset.eventId
+        );
+
+        if (!selectedEvent) return;
+
+        document.getElementById("detailEventTitle").textContent =
+            selectedEvent.title || "Untitled Event";
+
+        document.getElementById("detailEventDescription").textContent =
+            selectedEvent.description || "No description available.";
+
+        document.getElementById("detailEventDate").textContent =
+            formatDate(selectedEvent.start_at);
+
+        document.getElementById("detailEventVenue").textContent =
+            selectedEvent.venue || "Not specified";
+
+        document.getElementById("detailEventOrganiser").textContent =
+            selectedEvent.organiser || "Not specified";
+
+        document.getElementById("eventDetailsModal").hidden = false;
+
+    });
+
+});
 
 
     remindersContainer.innerHTML =
@@ -717,12 +764,13 @@ async function showDashboard(user) {
         // Save registration details if available.
 
         await saveStudentProfile(user);
+        console.log("Step 1: Profile saving completed.");
 
 
         // Fetch profile from Supabase.
 
         const profile = await getStudentProfile(user);
-
+     console.log("Step 2: Profile fetching completed.", profile);
 
         if (!profile) {
 
@@ -906,3 +954,39 @@ logoutBtn.addEventListener(
 
 checkExistingSession();
 
+
+// SIDEBAR NAVIGATION
+
+const navLinks = document.querySelectorAll(".nav-link");
+
+navLinks.forEach(link => {
+
+    link.addEventListener("click", function () {
+
+        navLinks.forEach(item => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+    });
+
+});
+
+// CLOSE EVENT DETAILS POPUP
+
+const eventDetailsModal =
+    document.getElementById("eventDetailsModal");
+
+const closeEventModal =
+    document.getElementById("closeEventModal");
+
+closeEventModal.addEventListener("click", function () {
+    eventDetailsModal.hidden = true;
+});
+
+eventDetailsModal.addEventListener("click", function (event) {
+    if (event.target === eventDetailsModal) {
+        eventDetailsModal.hidden = true;
+    }
+});
