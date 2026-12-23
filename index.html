@@ -173,7 +173,7 @@
                             </div>
 
                             <button type="submit" class="auth-submit">
-                                Send Login Link
+                                Send Login OTP
                                 <span>→</span>
                             </button>
 
@@ -181,8 +181,52 @@
 
                     </div>
 
-                    <p id="authMessage" role="status"
-                        aria-live="polite"></p>
+                    <!-- OTP VERIFICATION -->
+
+                    <div id="otpBox" class="auth-box" hidden>
+
+                        <h3>Verify your email</h3>
+
+                        <p class="form-description">
+                            Enter the 6-digit verification code sent to your email.
+                        </p>
+
+                        <form id="otpForm">
+
+                            <div class="form-group">
+                                <label for="otpInput">Verification Code</label>
+
+            <input
+                type="text"
+                id="otpInput"
+                placeholder="Enter 6-digit OTP"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                autocomplete="one-time-code"
+                required
+            >
+        </div>
+
+        <button type="submit" class="auth-submit">
+            Verify OTP
+            <span>→</span>
+        </button>
+
+    </form>
+
+    <button type="button" id="resendOtpBtn">
+        Resend OTP
+    </button>
+
+    <button type="button" id="backToAuthBtn">
+        Back
+    </button>
+
+</div>
+
+<p id="authMessage" role="status"
+    aria-live="polite"></p>
 
                     <p class="auth-note">
                         By continuing, you agree to use UniVerse
