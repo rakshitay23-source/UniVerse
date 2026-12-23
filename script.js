@@ -17,6 +17,27 @@ const registrationForm =
 
 const loginForm =
     document.getElementById("loginForm");
+    // OTP ELEMENTS
+
+const otpBox =
+    document.getElementById("otpBox");
+
+const otpForm =
+    document.getElementById("otpForm");
+
+const otpInput =
+    document.getElementById("otpInput");
+
+const resendOtpBtn =
+    document.getElementById("resendOtpBtn");
+
+const backToAuthBtn =
+    document.getElementById("backToAuthBtn");
+
+// OTP STATE
+
+let pendingOtpEmail = "";
+let pendingOtpMode = "";
 
 const registerBox =
     document.getElementById("registerBox");
@@ -168,183 +189,239 @@ showLoginBtn.addEventListener("click", function () {
 });
 
 
-// 6. STUDENT REGISTRATION
+// 6. STUDENT REGISTRATION WITH OTP
 
-registrationForm.addEventListener(
-    "submit",
-    async function (event) {
+registrationForm.addEventListener("submit", async function (event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        const studentDetailsData = {
+    
+const studentDetailsData = {
+    full_name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim().toLowerCase(),
+    mobile: document.getElementById("mobile").value.trim(),
+    admission_number: document.getElementById("admissionNumber").value.trim().toUpperCase(),
+    branch: document.getElementById("branch").value,
+    study_year: document.getElementById("year").value
+};
 
-            full_name:
-                document.getElementById("name").value.trim(),
+if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
+    showMessage("Please enter a valid 10-digit mobile number.", true);
+    return;
+}
+if (!/^\d{13}$/.test(studentDetailsData.admission_number)) {
+    showMessage("Please enter a valid 13-digit admission number.", true);
+    return;
+}
+if (
+    !studentDetailsData.full_name ||
+    !studentDetailsData.email ||
+    !studentDetailsData.admission_number ||
+    !studentDetailsData.branch ||
+    !studentDetailsData.study_year
+) {
+    showMessage("Please complete all registration fields.", true);
+    return;
+}
 
-            email:
-                document.getElementById("email").value
-                    .trim().toLowerCase(),
 
-            mobile:
-                document.getElementById("mobile").value.trim(),
+    
+try {
 
-            branch:
-                document.getElementById("branch").value,
+    showMessage("Verifying your admission number...");
 
-            study_year:
-                document.getElementById("year").value
+    const { data: isValid, error: verificationError } =
+        await supabaseClient.rpc("verify_admission", {
+            p_admission_number: studentDetailsData.admission_number,
+            p_branch: studentDetailsData.branch
+        });
 
-        };
+    if (verificationError) {
+        throw verificationError;
+    }
 
+    if (!isValid) {
+        showMessage(
+            "Invalid admission number or branch. Please check your details.",
+            true
+        );
+        return;
+    }
 
-        if (
-            !/^\d{10}$/.test(studentDetailsData.mobile)
-        ) {
+    showMessage("Sending your verification code...");
 
-            showMessage(
-                "Please enter a valid 10-digit mobile number.",
-                true
-            );
+    localStorage.setItem(
+        "pendingStudentDetails",
+        JSON.stringify(studentDetailsData)
+    );
 
-            return;
+    const { error } = await supabaseClient.auth.signInWithOtp({
+        email: studentDetailsData.email,
+        options: {
+            shouldCreateUser: true
         }
+    });
+
+    if (error) throw error;
+
+    pendingOtpEmail = studentDetailsData.email;
+    pendingOtpMode = "register";
+
+    registerBox.hidden = true;
+    loginBox.hidden = true;
+    otpBox.hidden = false;
+
+    otpInput.value = "";
+
+    showMessage("A 6-digit verification code has been sent to your email.");
+
+} catch (error) {
+
+    showMessage(error.message || "Unable to verify admission number or send OTP.", true);
+
+}
 
 
-        if (
-            !studentDetailsData.full_name ||
-            !studentDetailsData.branch ||
-            !studentDetailsData.study_year
-        ) {
 
-            showMessage(
-                "Please complete all registration fields.",
-                true
-            );
+// 7. EXISTING STUDENT LOGIN WITH OTP
 
-            return;
-        }
+loginForm.addEventListener("submit", async function (event) {
 
+    event.preventDefault();
 
-        showMessage("Sending your registration link...");
+    const email = document.getElementById("loginEmail")
+        .value.trim().toLowerCase();
 
+    if (!email) {
+        showMessage("Please enter your registered email.", true);
+        return;
+    }
 
-        try {
+    try {
 
-            // Keep registration details until authentication.
-            localStorage.setItem(
-                "pendingStudentDetails",
-                JSON.stringify(studentDetailsData)
-            );
+        showMessage("Sending your login OTP...");
 
-
-            const { data, error } =
-                await supabaseClient.auth.signInWithOtp({
-
-                    email: studentDetailsData.email,
-
-                    options: {
-
-                        shouldCreateUser: true,
-
-                       emailRedirectTo:
-                            "https://universe-chi-lyart.vercel.app/"
-                    }
-
-                });
-
-
-            if (error) {
-                throw error;
+        const { error } = await supabaseClient.auth.signInWithOtp({
+            email: email,
+            options: {
+                shouldCreateUser: false
             }
+        });
 
+        if (error) throw error;
 
-            showMessage(
-                "Registration link sent! Check your email and open the verification link in this browser."
-            );
+        pendingOtpEmail = email;
+        pendingOtpMode = "login";
 
-            console.log("Registration link requested.");
+        registerBox.hidden = true;
+        loginBox.hidden = true;
+        otpBox.hidden = false;
 
-        } catch (error) {
+        otpInput.value = "";
 
-            showMessage(
-                error.message || "Registration failed.",
-                true
-            );
+        showMessage("A 6-digit login code has been sent to your email.");
 
-        }
+    } catch (error) {
+
+        showMessage(error.message || "Unable to send login OTP.", true);
 
     }
-);
+
+});
 
 
-// 7. EXISTING STUDENT LOGIN
+// 7A. VERIFY OTP
 
-loginForm.addEventListener(
-    "submit",
-    async function (event) {
+otpForm.addEventListener("submit", async function (event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        const email =
-            document.getElementById("loginEmail")
-                .value.trim().toLowerCase();
+    const token = otpInput.value.trim();
 
+    if (!/^\d{6}$/.test(token)) {
+        showMessage("Please enter a valid 6-digit OTP.", true);
+        return;
+    }
 
-        if (!email) {
+    try {
 
-            showMessage(
-                "Please enter your registered email.",
-                true
-            );
+        showMessage("Verifying your OTP...");
 
-            return;
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+            email: pendingOtpEmail,
+            token: token,
+            type: "email"
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+            showMessage("Email verified successfully. Opening your dashboard...");
         }
 
+    } catch (error) {
 
-        showMessage("Sending your login link...");
-
-
-        try {
-
-            const { error } =
-                await supabaseClient.auth.signInWithOtp({
-
-                    email: email,
-
-                    options: {
-
-                        shouldCreateUser: false,
-
-                        emailRedirectTo:
-                            window.location.origin +
-                            window.location.pathname
-
-                    }
-
-                });
-
-
-            if (error) {
-                throw error;
-            }
-
-
-            showMessage(
-                "Login link sent! Check your email and open the link in this browser."
-            );
-
-        } catch (error) {
-
-            showMessage(
-                error.message || "Login failed.",
-                true
-            );
-
-        }
+        showMessage(error.message || "Invalid or expired OTP.", true);
 
     }
-);
 
+});
+
+
+// 7B. RESEND OTP
+
+resendOtpBtn.addEventListener("click", async function () {
+
+    if (!pendingOtpEmail) {
+        showMessage("Please start registration or login again.", true);
+        return;
+    }
+
+    try {
+
+        showMessage("Sending a new OTP...");
+
+        const { error } = await supabaseClient.auth.signInWithOtp({
+            email: pendingOtpEmail,
+            options: {
+                shouldCreateUser: pendingOtpMode === "register"
+            }
+        });
+
+        if (error) throw error;
+
+        otpInput.value = "";
+
+        showMessage("A new OTP has been sent to your email.");
+
+    } catch (error) {
+
+        showMessage(error.message || "Unable to resend OTP.", true);
+
+    }
+
+});
+
+
+// 7C. BACK TO REGISTRATION OR LOGIN
+
+backToAuthBtn.addEventListener("click", function () {
+
+    otpBox.hidden = true;
+
+    if (pendingOtpMode === "register") {
+        registerBox.hidden = false;
+        loginBox.hidden = true;
+    } else {
+        registerBox.hidden = true;
+        loginBox.hidden = false;
+    }
+
+    otpInput.value = "";
+
+    showMessage("");
+
+});
 
 // 8. SAVE STUDENT PROFILE
 
@@ -353,27 +430,19 @@ async function saveStudentProfile(user) {
     const storedDetails =
         localStorage.getItem("pendingStudentDetails");
 
-
     if (!storedDetails) {
         return;
     }
 
-
     let details;
 
     try {
-
         details = JSON.parse(storedDetails);
-
     } catch (error) {
-
         console.error("Invalid saved registration details.");
-
         localStorage.removeItem("pendingStudentDetails");
-
         return;
     }
-
 
     if (
         details.email?.toLowerCase() !==
@@ -381,7 +450,6 @@ async function saveStudentProfile(user) {
     ) {
         return;
     }
-
 
     const profileData = {
 
@@ -393,19 +461,19 @@ async function saveStudentProfile(user) {
 
         mobile: details.mobile,
 
+        admission_number: details.admission_number,
+
         branch: details.branch,
 
         study_year: details.study_year
 
     };
 
-
     const { error } = await supabaseClient
         .from("profiles")
         .upsert(profileData, {
             onConflict: "id"
         });
-
 
     if (error) {
 
@@ -416,7 +484,6 @@ async function saveStudentProfile(user) {
 
         throw error;
     }
-
 
     localStorage.removeItem("pendingStudentDetails");
 
@@ -478,6 +545,10 @@ function displayStudentProfile(profile) {
                 <strong>Mobile:</strong>
                 ${escapeHTML(profile.mobile || "Not available")}
             </p>
+            <p>
+    <strong>Admission Number:</strong>
+    ${escapeHTML(profile.admission_number || "Not available")}
+</p>
 
             <p>
                 <strong>Branch:</strong>
