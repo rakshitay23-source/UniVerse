@@ -148,15 +148,20 @@ showRegisterBtn.addEventListener("click", function () {
     registerBox.hidden = false;
     loginBox.hidden = true;
 
+    showRegisterBtn.classList.add("active");
+    showLoginBtn.classList.remove("active");
+
     showMessage("");
 
 });
-
 
 showLoginBtn.addEventListener("click", function () {
 
     registerBox.hidden = true;
     loginBox.hidden = false;
+
+    showLoginBtn.classList.add("active");
+    showRegisterBtn.classList.remove("active");
 
     showMessage("");
 
@@ -955,23 +960,75 @@ logoutBtn.addEventListener(
 checkExistingSession();
 
 
-// SIDEBAR NAVIGATION
+// SIDEBAR PAGE NAVIGATION
 
 const navLinks = document.querySelectorAll(".nav-link");
 
+const dashboardHome = document.getElementById("dashboardHome");
+const dashboardBanner = document.querySelector(".dashboard-banner");
+const dashboardOverview = document.getElementById("dashboardOverview");
+
+
+const profileSection = document.getElementById("profileSection");
+const eventsSection = document.getElementById("eventsSection");
+const remindersSection = document.getElementById("remindersSection");
+
+function showPage(page) {
+
+    // Keep the topbar visible on every dashboard page.
+    dashboardHome.hidden = false;
+
+    dashboardBanner.hidden = page !== "dashboardHome";
+dashboardOverview.hidden = page !== "dashboardHome";
+    profileSection.hidden = page !== "profileSection";
+    eventsSection.hidden = page !== "eventsSection";
+    remindersSection.hidden = page !== "remindersSection";
+
+    navLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + page
+        );
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
 navLinks.forEach(link => {
 
-    link.addEventListener("click", function () {
+    link.addEventListener("click", function (event) {
 
-        navLinks.forEach(item => {
-            item.classList.remove("active");
-        });
+        event.preventDefault();
 
-        this.classList.add("active");
+        const page = this.getAttribute("href").substring(1);
+
+        showPage(page);
 
     });
 
 });
+// DASHBOARD SHORTCUT NAVIGATION
+
+const shortcutLinks = document.querySelectorAll(".dashboard-shortcut");
+
+shortcutLinks.forEach(link => {
+
+    link.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        const page = this.getAttribute("href").substring(1);
+
+        showPage(page);
+
+    });
+
+});
+
+showPage("dashboardHome");
 
 // CLOSE EVENT DETAILS POPUP
 
