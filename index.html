@@ -6,436 +6,455 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>UniVerse - Your College, Your Community</title>
+    <title>UniVerse | One Campus. Endless Possibilities.</title>
 
-    <meta
-        name="description"
-        content="UniVerse helps college students discover events, opportunities and campus activities."
-    >
+    <meta name="description"
+        content="Discover campus events, opportunities and connect with your student community through UniVerse.">
 
     <meta name="theme-color" content="#5b3cc4">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- HEADER -->
-
-    <header class="main-header">
-        <div class="logo">
-            <h1>UniVerse</h1>
-            <p>Your College, Your Community</p>
-        </div>
-    </header>
-
-
-    <!-- MAIN -->
+    <!-- AUTHENTICATION PAGE -->
 
     <main>
 
-        <!-- REGISTRATION AND LOGIN -->
+        <section id="registrationSection" class="registration">
 
-        <section
-            id="registrationSection"
-            class="registration"
-        >
+            <div class="auth-visual">
 
-            <div class="welcome-content">
-                <h2>Welcome to UniVerse!</h2>
+                <div class="visual-brand">
+                    <span class="brand-mark">U</span>
+                    <span>UniVerse</span>
+                </div>
 
-                <p>
-                    Discover college events, explore opportunities
-                    and connect with your campus community.
-                </p>
-            </div>
+                <div class="visual-content">
+                    <p class="visual-eyebrow">ONE CAMPUS. ENDLESS POSSIBILITIES.</p>
 
+                    <h1>Your campus life,
+                        <span>reimagined.</span>
+                    </h1>
 
-            <!-- AUTHENTICATION BUTTONS -->
+                    <p>
+                        Discover events, explore opportunities and
+                        make every moment of your college journey count.
+                    </p>
+                </div>
 
-            <div class="auth-options">
-
-                <button
-                    type="button"
-                    id="showRegisterBtn"
-                >
-                    New Student? Register
-                </button>
-
-                <button
-                    type="button"
-                    id="showLoginBtn"
-                >
-                    Already Registered? Login
-                </button>
+                <div class="visual-bottom">
+                    <span>Discover.</span>
+                    <span>Connect.</span>
+                    <span>Grow.</span>
+                </div>
 
             </div>
 
+            <div class="auth-panel">
 
-            <!-- REGISTRATION FORM -->
+                <div class="auth-panel-inner">
 
-            <div id="registerBox" class="auth-box">
+                    <div class="auth-heading">
+                        <p class="auth-overline">WELCOME TO UNIVERSE</p>
+                        <h2>Your next chapter starts here.</h2>
+                        <p>Join your campus community today.</p>
+                    </div>
 
-                <h3>Create Your Student Account</h3>
+                    <div class="auth-switch">
 
-                <form id="registrationForm">
+                        <button type="button" id="showRegisterBtn"
+                            class="auth-switch-btn active">
+                            Create Account
+                        </button>
 
-                    <label for="name">Full Name</label>
+                        <button type="button" id="showLoginBtn"
+                            class="auth-switch-btn">
+                            Sign In
+                        </button>
 
-                    <input
-                        type="text"
-                        id="name"
-                        placeholder="Enter your full name"
-                        autocomplete="name"
-                        required
-                    >
+                    </div>
 
+                    <!-- REGISTRATION -->
 
-                    <label for="email">Email Address</label>
+                    <div id="registerBox" class="auth-box">
 
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Enter your email address"
-                        autocomplete="email"
-                        required
-                    >
+                        <h3>Create your account</h3>
+                        <p class="form-description">
+                            Enter your details to get started.
+                        </p>
 
+                        <form id="registrationForm">
 
-                    <label for="mobile">Mobile Number</label>
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name"
+                                    placeholder="Enter your full name"
+                                    autocomplete="name" required>
+                            </div>
 
-                    <input
-                        type="tel"
-                        id="mobile"
-                        placeholder="Enter your 10-digit mobile number"
-                        pattern="[0-9]{10}"
-                        maxlength="10"
-                        autocomplete="tel"
-                        required
-                    >
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email"
+                                    placeholder="Enter your email"
+                                    autocomplete="email" required>
+                            </div>
 
+                            <div class="form-group">
+                                <label for="mobile">Mobile Number</label>
+                                <input type="tel" id="mobile"
+                                    placeholder="10-digit mobile number"
+                                    pattern="[0-9]{10}"
+                                    maxlength="10"
+                                    autocomplete="tel" required>
+                            </div>
 
-                    <label for="branch">Branch</label>
+                            <div class="form-row">
 
-                    <select id="branch" required>
+                                <div class="form-group">
+                                    <label for="branch">Branch</label>
 
-                        <option value="">
-                            Select your branch
-                        </option>
+                                    <select id="branch" required>
+                                        <option value="">Select branch</option>
+                                        <option value="CSE">Computer Science</option>
+                                        <option value="IT">Information Technology</option>
+                                        <option value="ECE">Electronics</option>
+                                        <option value="ME">Mechanical</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
 
-                        <option value="CSE">
-                            Computer Science
-                        </option>
+                                <div class="form-group">
+                                    <label for="year">Study Year</label>
 
-                        <option value="IT">
-                            Information Technology
-                        </option>
+                                    <select id="year" required>
+                                        <option value="">Select year</option>
+                                        <option value="1">First Year</option>
+                                        <option value="2">Second Year</option>
+                                        <option value="3">Third Year</option>
+                                        <option value="4">Fourth Year</option>
+                                    </select>
+                                </div>
 
-                        <option value="ECE">
-                            Electronics
-                        </option>
+                            </div>
 
-                        <option value="ME">
-                            Mechanical
-                        </option>
+                            <button type="submit" class="auth-submit">
+                                Create Account
+                                <span>→</span>
+                            </button>
 
-                        <option value="Other">
-                            Other
-                        </option>
+                        </form>
 
-                    </select>
+                    </div>
 
+                    <!-- LOGIN -->
 
-                    <label for="year">Year of Study</label>
+                    <div id="loginBox" class="auth-box" hidden>
 
-                    <select id="year" required>
+                        <h3>Welcome back!</h3>
 
-                        <option value="">
-                            Select your year
-                        </option>
+                        <p class="form-description">
+                            Sign in to continue to your dashboard.
+                        </p>
 
-                        <option value="1">First Year</option>
+                        <form id="loginForm">
 
-                        <option value="2">Second Year</option>
+                            <div class="form-group">
+                                <label for="loginEmail">Registered Email</label>
 
-                        <option value="3">Third Year</option>
+                                <input type="email" id="loginEmail"
+                                    placeholder="Enter your registered email"
+                                    autocomplete="email" required>
+                            </div>
 
-                        <option value="4">Fourth Year</option>
+                            <button type="submit" class="auth-submit">
+                                Send Login Link
+                                <span>→</span>
+                            </button>
 
-                    </select>
+                        </form>
 
+                    </div>
 
-                    <button type="submit">
-                        Register &amp; Send Sign-in Link
-                    </button>
+                    <p id="authMessage" role="status"
+                        aria-live="polite"></p>
 
-                </form>
+                    <p class="auth-note">
+                        By continuing, you agree to use UniVerse
+                        responsibly and respectfully.
+                    </p>
+
+                </div>
 
             </div>
-
-
-            <!-- LOGIN FORM -->
-
-            <div id="loginBox" class="auth-box" hidden>
-
-                <h3>Student Login</h3>
-
-                <p>
-                    Access your personalised UniVerse dashboard.
-                </p>
-
-                <form id="loginForm">
-
-                    <label for="loginEmail">
-                        Registered Email Address
-                    </label>
-
-                    <input
-                        type="email"
-                        id="loginEmail"
-                        placeholder="Enter your registered email"
-                        autocomplete="email"
-                        required
-                    >
-
-                    <button type="submit">
-                        Send Login Link
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <!-- AUTHENTICATION MESSAGE -->
-
-            <p
-                id="authMessage"
-                role="status"
-                aria-live="polite"
-            ></p>
 
         </section>
 
 
         <!-- STUDENT DASHBOARD -->
 
-       
+        <section id="dashboard" class="dashboard" hidden>
 
-        <header class="dashboard-topbar" id="dashboardHome">
+            <!-- SIDEBAR -->
 
-            <div>
-                <p class="dashboard-subtitle">
-                    STUDENT COMMUNITY
-                </p>
+            <aside class="dashboard-sidebar">
 
-                <h2 id="studentWelcome">
-                    Welcome to UniVerse!
-                </h2>
-            </div>
+                <div class="sidebar-brand">
+                    <h2>UniVerse<span>.</span></h2>
+                    <p>One Campus. Endless Possibilities.</p>
+                </div>
 
-            <div class="topbar-profile">
-                <span>🎓</span>
-                <p>Student</p>
-            </div>
+                <p class="sidebar-label">MENU</p>
 
-        </header>
+                <nav class="sidebar-navigation">
+
+                    <a href="#dashboardHome"
+                        class="nav-link active">
+                        <span>⌂</span> Dashboard
+                    </a>
+
+                    <a href="#profileSection" class="nav-link">
+                        <span>♙</span> My Profile
+                    </a>
+
+                    <a href="#eventsSection" class="nav-link">
+                        <span>▦</span> Events
+                    </a>
+
+                    <a href="#remindersSection" class="nav-link">
+                        <span>◷</span> Reminders
+                    </a>
+
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <button type="button" id="logoutBtn">
+                        Logout
+                    </button>
+                </div>
+
+            </aside>
 
 
-        <!-- WELCOME BANNER -->
-        <section class="dashboard-banner">
+            <!-- DASHBOARD MAIN -->
 
-            <div>
-                <p>YOUR CAMPUS, YOUR COMMUNITY</p>
+            <div class="dashboard-main">
 
-                <h2>Make Your College Life Count!</h2>
-<!-- STUDENT DASHBOARD -->
-<section id="dashboard" class="dashboard" hidden>
+                <!-- TOPBAR -->
 
-    <!-- SIDEBAR -->
-    <aside class="dashboard-sidebar">
+                <header class="dashboard-topbar" id="dashboardHome">
 
-        <div class="sidebar-brand">
-            <h2>UniVerse</h2>
-            <p>Your College, Your Community</p>
+                    <div>
+                        <p class="dashboard-subtitle">
+                            STUDENT COMMUNITY
+                        </p>
+
+                        <h2 id="studentWelcome">
+                            Welcome to UniVerse!
+                        </h2>
+                    </div>
+
+                    <div class="topbar-profile">
+                        <span>U</span>
+                        <p>Student</p>
+                    </div>
+
+                </header>
+
+
+                <!-- WELCOME BANNER -->
+
+                <section class="dashboard-banner">
+
+                    <div>
+                        <p>YOUR CAMPUS, YOUR COMMUNITY</p>
+
+                        <h2>Make Your College Life Count!</h2>
+
+                        <p>
+                            Discover events, connect with opportunities
+                            and stay updated with your campus.
+                        </p>
+                    </div>
+
+                </section>
+
+<!-- DASHBOARD OVERVIEW -->
+
+<section class="dashboard-overview" id="dashboardOverview">
+
+    <div class="overview-heading">
+        <div>
+            <p class="overview-eyebrow">YOUR SPACE</p>
+            <h2>Explore your UniVerse</h2>
+            <p>Everything you need to make your campus journey memorable.</p>
         </div>
+    </div>
 
-        <nav class="sidebar-navigation">
+    <div class="overview-grid">
 
-            <a href="#dashboardHome" class="nav-link active">
-                🏠 Dashboard
-            </a>
+        <a href="#eventsSection" class="dashboard-shortcut">
+            <div class="shortcut-icon events-icon">01</div>
+            <span class="shortcut-label">DISCOVER</span>
+            <h3>Explore Events</h3>
+            <p>Find exciting campus events and opportunities.</p>
+            <span class="shortcut-arrow">Explore events →</span>
+        </a>
 
-            <a href="#profileSection" class="nav-link">
-                👤 My Profile
-            </a>
+        <a href="#profileSection" class="dashboard-shortcut">
+            <div class="shortcut-icon profile-icon">02</div>
+            <span class="shortcut-label">YOUR ACCOUNT</span>
+            <h3>My Profile</h3>
+            <p>View your registered student information.</p>
+            <span class="shortcut-arrow">View profile →</span>
+        </a>
 
-            <a href="#eventsSection" class="nav-link">
-                📅 Events
-            </a>
-
-            <a href="#remindersSection" class="nav-link">
-                🔔 Reminders
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <button type="button" id="logoutBtn">
-                Logout
-            </button>
-        </div>
-
-    </aside>
-
-
-    <!-- DASHBOARD MAIN CONTENT -->
-    <div class="dashboard-main">
-
-        <!-- TOP HEADER -->
-                <p>
-                    Discover events, connect with opportunities
-                    and stay updated with your campus.
-                </p>
-            </div>
-
-        </section>
-
-
-        <!-- STUDENT PROFILE -->
-        <section class="dashboard-content" id="profileSection">
-
-            <div class="section-heading">
-                <div>
-                    <h2>My Profile</h2>
-                    <p>Your registered student information.</p>
-                </div>
-            </div>
-
-            <div class="profile-card">
-
-                <div class="profile-icon">👤</div>
-
-                <div id="studentDetails">
-                    Loading student profile...
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- UPCOMING EVENTS -->
-        <section class="dashboard-content" id="eventsSection">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Upcoming Events</h2>
-                    <p>Explore what's happening on campus.</p>
-                </div>
-            </div>
-
-            <div id="eventsContainer" class="events-grid">
-                Loading upcoming events...
-            </div>
-
-        </section>
-
-
-        <!-- REMINDERS -->
-        <section class="dashboard-content" id="remindersSection">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Important Reminders</h2>
-                    <p>Never miss a registration deadline.</p>
-                </div>
-            </div>
-
-            <div id="remindersContainer" class="reminders-grid">
-                Loading reminders...
-            </div>
-
-        </section>
-
-
-        <!-- FOOTER -->
-        <footer class="dashboard-footer">
-            © 2026 UniVerse | Connecting Students. Creating Opportunities.
-        </footer>
+        <a href="#remindersSection" class="dashboard-shortcut">
+            <div class="shortcut-icon reminders-icon">03</div>
+            <span class="shortcut-label">STAY UPDATED</span>
+            <h3>Reminders</h3>
+            <p>Keep track of important event deadlines.</p>
+            <span class="shortcut-arrow">View reminders →</span>
+        </a>
 
     </div>
 
 </section>
+                <!-- PROFILE -->
+
+                <section class="dashboard-content" id="profileSection">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>My Profile</h2>
+                            <p>Your registered student information.</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <div class="profile-icon">U</div>
+
+                        <div id="studentDetails">
+                            Loading student profile...
+                        </div>
+                    </div>
+
+                </section>
 
 
-<!-- EVENT DETAILS POPUP -->
+                <!-- EVENTS -->
 
-<div id="eventDetailsModal" class="event-modal" hidden>
+                <section class="dashboard-content" id="eventsSection">
 
-    <div class="event-modal-content">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Upcoming Events</h2>
+                            <p>Explore what's happening on campus.</p>
+                        </div>
+                    </div>
 
-        <button type="button" id="closeEventModal" class="close-modal">
-            &times;
-        </button>
+                    <div id="eventsContainer" class="events-grid">
+                        Loading upcoming events...
+                    </div>
 
-        <p class="event-category">COLLEGE EVENT</p>
+                </section>
 
-        <h2 id="detailEventTitle">Event Title</h2>
 
-        <p id="detailEventDescription">
-            Event description will appear here.
-        </p>
+                <!-- REMINDERS -->
 
-        <div class="event-detail-info">
-            <p><strong>Date:</strong> <span id="detailEventDate"></span></p>
-            <p><strong>Venue:</strong> <span id="detailEventVenue"></span></p>
-            <p><strong>Organiser:</strong> <span id="detailEventOrganiser"></span></p>
+                <section class="dashboard-content" id="remindersSection">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Important Reminders</h2>
+                            <p>Never miss a registration deadline.</p>
+                        </div>
+                    </div>
+
+                    <div id="remindersContainer" class="reminders-grid">
+                        Loading reminders...
+                    </div>
+
+                </section>
+
+
+                <footer class="dashboard-footer">
+                    © 2026 UniVerse | Connecting Students. Creating Opportunities.
+                </footer>
+
+            </div>
+
+        </section>
+
+
+        <!-- EVENT DETAILS MODAL -->
+
+        <div id="eventDetailsModal" class="event-modal" hidden>
+
+            <div class="event-modal-content">
+
+                <button type="button" id="closeEventModal"
+                    class="close-modal" aria-label="Close event details">
+                    &times;
+                </button>
+
+                <p class="event-category">CAMPUS EVENT</p>
+
+                <h2 id="detailEventTitle">Event Title</h2>
+
+                <p id="detailEventDescription">
+                    Event description will appear here.
+                </p>
+
+                <div class="event-detail-info">
+
+                    <p>
+                        <strong>Date:</strong>
+                        <span id="detailEventDate"></span>
+                    </p>
+
+                    <p>
+                        <strong>Venue:</strong>
+                        <span id="detailEventVenue"></span>
+                    </p>
+
+                    <p>
+                        <strong>Organiser:</strong>
+                        <span id="detailEventOrganiser"></span>
+                    </p>
+
+                </div>
+
+            </div>
+
         </div>
 
-    </div>
-
-</div>
-
-
-       
-
-        
     </main>
 
 
     <!-- FOOTER -->
 
     <footer class="main-footer">
-
         <div class="footer-content">
-
             <h3>UniVerse</h3>
-
-            <p>
-                Connecting Students. Creating Opportunities.
-            </p>
-
-            <p>
-                © 2026 UniVerse. All Rights Reserved.
-            </p>
-
+            <p>Connecting Students. Creating Opportunities.</p>
+            <p>© 2026 UniVerse. All Rights Reserved.</p>
         </div>
-
     </footer>
 
 
-    <!-- SUPABASE LIBRARY -->
+    <!-- SUPABASE -->
 
-    <script
-        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-
-    <!-- UNIVERSE JAVASCRIPT -->
+    <!-- PROJECT JAVASCRIPT -->
 
     <script src="script.js"></script>
 
 </body>
-
 </html>
