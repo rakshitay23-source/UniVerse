@@ -209,8 +209,11 @@ if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
     showMessage("Please enter a valid 10-digit mobile number.", true);
     return;
 }
-if (!/^\d{13}$/.test(studentDetailsData.admission_number)) {
-    showMessage("Please enter a valid 13-digit admission number.", true);
+if (!/^[A-Z0-9]{13}$/i.test(studentDetailsData.admission_number)) {
+    showMessage(
+        "Please enter a valid 13-character admission number.",
+        true
+    );
     return;
 }
 if (
@@ -277,9 +280,16 @@ try {
 
 } catch (error) {
 
-    showMessage(error.message || "Unable to verify admission number or send OTP.", true);
+    console.error("Registration error:", error);
 
-}
+    showMessage(
+        error.message || "Unable to verify admission number or send OTP.",
+        true
+    );
+
+    }
+
+});
 
 
 
