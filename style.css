@@ -2392,3 +2392,48 @@ html {
         font-size: 34px;
     }
 }
+/* =====================================
+   OTP VERIFICATION STYLING
+===================================== */
+
+#otpBox {
+    margin-top: 20px;
+}
+
+#otpInput {
+    width: 100%;
+    letter-spacing: 8px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#otpInput::placeholder {
+    letter-spacing: 3px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+#resendOtpBtn,
+#backToAuthBtn {
+    margin-top: 14px;
+    margin-right: 12px;
+    padding: 10px 16px;
+    border: 1px solid #6046c7;
+    border-radius: 8px;
+    background: transparent;
+    color: #6046c7;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#resendOtpBtn:hover,
+#backToAuthBtn:hover {
+    background: #f0edff;
+}
+
+#otpBox[hidden] {
+    display: none !important;
+}
