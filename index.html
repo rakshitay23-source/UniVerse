@@ -288,7 +288,9 @@
                 </div>
 
                 <p class="sidebar-label">MENU</p>
-
+                <p class="sidebar-label" id="adminMenuLabel" hidden>
+    ADMINISTRATION
+</p>
                 <nav class="sidebar-navigation">
 
                     <a href="#dashboardHome"
@@ -309,7 +311,21 @@
                     </a>
 
                 </nav>
+                <nav class="sidebar-navigation" id="adminNavigation" hidden>
 
+    <a href="#adminOverview" class="admin-nav-link">
+        <span>⌂</span> Admin Overview
+    </a>
+
+    <a href="#adminStudents" class="admin-nav-link">
+        <span>♙</span> Student Management
+    </a>
+
+    <a href="#adminEvents" class="admin-nav-link">
+        <span>▦</span> Event Management
+    </a>
+
+</nav>
                 <div class="sidebar-bottom">
                     <button type="button" id="logoutBtn">
                         Logout
@@ -344,7 +360,129 @@
 
                 </header>
 
+                 <!-- ADMIN DASHBOARD -->
 
+<section id="adminDashboard" hidden>
+
+    <!-- ADMIN OVERVIEW -->
+    <section class="dashboard-content" id="adminOverview">
+
+        <div class="section-heading">
+            <div>
+                <h2>Admin Overview</h2>
+                <p>Manage your UniVerse campus community.</p>
+            </div>
+        </div>
+
+        <div class="overview-grid">
+
+            <div class="dashboard-shortcut">
+                <span class="shortcut-label">STUDENTS</span>
+                <h3 id="adminStudentCount">Loading...</h3>
+                <p>Total registered students</p>
+            </div>
+
+            <div class="dashboard-shortcut">
+                <span class="shortcut-label">EVENTS</span>
+                <h3 id="adminEventCount">Loading...</h3>
+                <p>Total campus events</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- STUDENT MANAGEMENT -->
+    <section class="dashboard-content" id="adminStudents">
+
+        <div class="section-heading">
+            <div>
+                <h2>Student Management</h2>
+                <p>View registered student information.</p>
+            </div>
+        </div>
+
+        <div id="adminStudentsContainer">
+            Loading students...
+        </div>
+
+    </section>
+
+    <!-- EVENT MANAGEMENT -->
+     <form id="adminEventForm">
+
+    <h3>Add New Event</h3>
+
+    <input
+        type="text"
+        id="adminEventTitle"
+        placeholder="Event Title"
+        required
+    >
+
+    <textarea
+        id="adminEventDescription"
+        placeholder="Event Description"
+        required
+    ></textarea>
+
+    <input
+        type="text"
+        id="adminEventBranch"
+        placeholder="Branch (e.g. CSE or all)"
+        required
+    >
+
+    <input
+        type="text"
+        id="adminEventYear"
+        placeholder="Study Year (e.g. 1 or all)"
+        required
+    >
+
+    <input
+        type="text"
+        id="adminEventVenue"
+        placeholder="Venue"
+        required
+    >
+
+    <label>Event Start</label>
+    <input type="datetime-local" id="adminEventStart" required>
+
+    <label>Event End</label>
+    <input type="datetime-local" id="adminEventEnd" required>
+
+    <label>Registration Deadline</label>
+    <input type="datetime-local" id="adminEventDeadline">
+
+    <input
+        type="url"
+        id="adminEventUrl"
+        placeholder="Registration URL"
+    >
+
+    <button type="submit">Add Event</button>
+
+</form>
+    <section class="dashboard-content" id="adminEvents">
+        <div id="adminEventsContainer">
+    Loading events...
+</div>
+        <div class="section-heading">
+            <div>
+                <h2>Event Management</h2>
+                <p>Add, edit and delete campus events.</p>
+            </div>
+        </div>
+
+        <div id="adminEventsContainer">
+            Loading events...
+        </div>
+
+    </section>
+
+</section>
                 <!-- WELCOME BANNER -->
 
                 <section class="dashboard-banner">

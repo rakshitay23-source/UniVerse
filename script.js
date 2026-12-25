@@ -69,6 +69,28 @@ const authMessage =
 
 const dashboard =
     document.getElementById("dashboard");
+    // ADMIN DASHBOARD ELEMENTS
+
+const adminDashboard =
+    document.getElementById("adminDashboard");
+
+const adminMenuLabel =
+    document.getElementById("adminMenuLabel");
+
+const adminNavigation =
+    document.getElementById("adminNavigation");
+
+const adminStudentCount =
+    document.getElementById("adminStudentCount");
+
+const adminEventCount =
+    document.getElementById("adminEventCount");
+
+const adminStudentsContainer =
+    document.getElementById("adminStudentsContainer");
+
+const adminEventsContainer =
+    document.getElementById("adminEventsContainer");
 
 const studentWelcome =
     document.getElementById("studentWelcome");
@@ -89,6 +111,8 @@ const logoutBtn =
 // 3. APPLICATION STATE
 
 let currentProfile = null;
+let currentAdminRole = null;
+let isAdminUser = false;
 let handledSessionUserId = null;
 
 
@@ -195,38 +219,51 @@ registrationForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
-    
-const studentDetailsData = {
-    full_name: document.getElementById("name").value.trim(),
-    email: document.getElementById("email").value.trim().toLowerCase(),
-    mobile: document.getElementById("mobile").value.trim(),
-    admission_number: document.getElementById("admissionNumber").value.trim().toUpperCase(),
-    branch: document.getElementById("branch").value,
-    study_year: document.getElementById("year").value
+    const studentDetailsData = {
+        full_name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim().toLowerCase(),
+        mobile: document.getElementById("mobile").value.trim(),
+        admission_number: document.getElementById("admissionNumber").value.trim().toUpperCase(),
+        branch: document.getElementById("branch").value,
+        study_year: document.getElementById("year").value
+    };
+
+    if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
+        showMessage("Please enter a valid 10-digit mobile number.", true);
+        return;
+    }
+
+    const admissionPrefixes = {
+    "1": "2026B",
+    "2": "2025B",
+    "3": "2024B",
+    "4": "2023B"
 };
 
-if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
-    showMessage("Please enter a valid 10-digit mobile number.", true);
-    return;
-}
-if (!/^[A-Z0-9]{13}$/i.test(studentDetailsData.admission_number)) {
+const expectedPrefix = admissionPrefixes[studentDetailsData.study_year];
+
+if (
+    studentDetailsData.admission_number.length !== 13 ||
+    !studentDetailsData.admission_number.startsWith(expectedPrefix) ||
+    !/^[A-Z0-9]{13}$/.test(studentDetailsData.admission_number)
+) {
     showMessage(
-        "Please enter a valid 13-character admission number.",
+        "Admission number does not match your selected study year.",
         true
     );
     return;
 }
-if (
-    !studentDetailsData.full_name ||
-    !studentDetailsData.email ||
-    !studentDetailsData.admission_number ||
-    !studentDetailsData.branch ||
-    !studentDetailsData.study_year
-) {
-    showMessage("Please complete all registration fields.", true);
-    return;
-}
 
+    if (
+        !studentDetailsData.full_name ||
+        !studentDetailsData.email ||
+        !studentDetailsData.admission_number ||
+        !studentDetailsData.branch ||
+        !studentDetailsData.study_year
+    ) {
+        showMessage("Please complete all registration fields.", true);
+        return;
+    }
 
     
 try {
@@ -503,7 +540,121 @@ async function saveStudentProfile(user) {
 
 
 // 9. FETCH STUDENT PROFILE
+// ADMIN ROLE CHECK
+// ADMIN OVERVIEW DATA
 
+async function loadAdminOverview() {
+
+    try {
+
+        const { count: studentCount, error: studentError } =
+            await supabaseClient
+                .from("profiles")
+                .select("*", {
+                    count: "exact",
+                    head: true
+                });
+
+        if (studentError) {
+            throw studentError;
+        }
+
+
+        const { count: eventCount, error: eventError } =
+            await supabaseClient
+                .from("events")
+                .select("*", {
+                    count: "exact",
+                    head: true
+                });
+
+        if (eventError) {
+            throw eventError;
+        }
+
+
+        adminStudentCount.textContent = studentCount ?? 0;
+
+        adminEventCount.textContent = eventCount ?? 0;
+
+
+    } catch (error) {
+
+        console.error(
+            "Admin overview loading error:",
+            error
+        );
+
+        adminStudentCount.textContent = "Error";
+        adminEventCount.textContent = "Error";
+
+    }
+
+}
+
+
+// ADMIN STUDENT MANAGEMENT
+
+async function loadAdminStudents() {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select(`
+                full_name,
+                email,
+                mobile,
+                admission_number,
+                branch,
+                study_year
+            `)
+            .order("full_name", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.length === 0) {
+            adminStudentsContainer.textContent =
+                "No registered students found.";
+            return;
+        }
+
+        adminStudentsContainer.innerHTML = "";
+
+        data.forEach(student => {
+
+            const studentCard = document.createElement("div");
+
+            studentCard.className = "dashboard-shortcut";
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                `Name: ${student.full_name || "N/A"} | ` +
+                `Email: ${student.email || "N/A"} | ` +
+                `Mobile: ${student.mobile || "N/A"} | ` +
+                `Admission No.: ${student.admission_number || "N/A"} | ` +
+                `Branch: ${student.branch || "N/A"} | ` +
+                `Year: ${student.study_year || "N/A"}`;
+
+            studentCard.appendChild(details);
+
+            adminStudentsContainer.appendChild(studentCard);
+
+        });
+
+    } catch (error) {
+
+        console.error("Admin student loading error:", error);
+
+        adminStudentsContainer.textContent =
+            "Unable to load students.";
+
+    }
+
+}
 async function getStudentProfile(user) {
 
     const { data, error } = await supabaseClient
@@ -847,10 +998,194 @@ async function showDashboard(user) {
         dashboard.hidden = false;
 
 
-        // Save registration details if available.
+        // Check whether the logged-in user is an admin.
 
-        await saveStudentProfile(user);
-        console.log("Step 1: Profile saving completed.");
+await checkAdminRole(user);
+
+if (isAdminUser) {
+    await loadAdminOverview();
+    await loadAdminStudents();
+    await loadAdminEvents();
+    registrationSection.hidden = true;
+    dashboard.hidden = false;
+
+    adminDashboard.hidden = false;
+    adminMenuLabel.hidden = false;
+    adminNavigation.hidden = false;
+
+    dashboardBanner.hidden = true;
+    dashboardOverview.hidden = true;
+
+    profileSection.hidden = true;
+    eventsSection.hidden = true;
+    remindersSection.hidden = true;
+
+    studentWelcome.textContent =
+        `Welcome to UniVerse, ${currentAdminRole}!`;
+
+    document.querySelector(".topbar-profile p").textContent =
+        currentAdminRole.toUpperCase();
+    showAdminPage("adminOverview");
+    return;
+}
+// ADD NEW EVENT
+
+const adminEventForm =
+    document.getElementById("adminEventForm");
+
+adminEventForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const submitButton =
+        adminEventForm.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Adding Event...";
+
+    try {
+
+        const eventData = {
+
+            title: document.getElementById("adminEventTitle").value.trim(),
+
+            description: document.getElementById("adminEventDescription").value.trim(),
+
+            branch: document.getElementById("adminEventBranch").value.trim(),
+
+            study_year: document.getElementById("adminEventYear").value.trim(),
+
+            venue: document.getElementById("adminEventVenue").value.trim(),
+
+            start_at: new Date(
+                document.getElementById("adminEventStart").value
+            ).toISOString(),
+
+            end_at: document.getElementById("adminEventEnd").value
+                ? new Date(document.getElementById("adminEventEnd").value).toISOString()
+                : null,
+
+            registration_deadline: document.getElementById("adminEventDeadline").value
+                ? new Date(document.getElementById("adminEventDeadline").value).toISOString()
+                : null,
+
+            registration_url:
+                document.getElementById("adminEventUrl").value.trim() || null
+
+        };
+
+        if (
+            eventData.end_at &&
+            new Date(eventData.end_at) <= new Date(eventData.start_at)
+        ) {
+            throw new Error("Event end time must be after its start time.");
+        }
+
+        const { error } = await supabaseClient
+            .from("events")
+            .insert([eventData]);
+
+        if (error) {
+            throw error;
+        }
+
+        alert("Event added successfully!");
+
+        adminEventForm.reset();
+
+        await loadAdminEvents();
+        await loadAdminOverview();
+
+    } catch (error) {
+
+        console.error("Add event error:", error);
+
+        alert(error.message || "Unable to add event.");
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Add Event";
+
+    }
+
+});
+// ADMIN EVENT MANAGEMENT
+
+async function loadAdminEvents() {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("events")
+            .select(`
+                id,
+                title,
+                description,
+                branch,
+                study_year,
+                venue,
+                start_at,
+                end_at,
+                registration_deadline,
+                registration_url,
+                status
+            `)
+            .order("start_at", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.length === 0) {
+            adminEventsContainer.textContent =
+                "No events found.";
+            return;
+        }
+
+        adminEventsContainer.innerHTML = "";
+
+        data.forEach(event => {
+
+            const eventCard = document.createElement("div");
+            eventCard.className = "dashboard-shortcut";
+
+            const title = document.createElement("h3");
+            title.textContent = event.title || "Untitled Event";
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                `Venue: ${event.venue || "N/A"} | ` +
+                `Branch: ${event.branch || "N/A"} | ` +
+                `Year: ${event.study_year || "N/A"} | ` +
+                `Status: ${event.status || "N/A"}`;
+
+            eventCard.append(title, details);
+            adminEventsContainer.appendChild(eventCard);
+
+        });
+
+    } catch (error) {
+
+        console.error("Admin event loading error:", error);
+
+        adminEventsContainer.textContent =
+            "Unable to load events.";
+
+    }
+
+}
+// Regular student login continues below.
+
+adminDashboard.hidden = true;
+adminMenuLabel.hidden = true;
+adminNavigation.hidden = true;
+
+// Save registration details if available.
+
+await saveStudentProfile(user);
+console.log("Step 1: Profile saving completed.");
 
 
         // Fetch profile from Supabase.
@@ -931,11 +1266,20 @@ supabaseClient.auth.onAuthStateChange(
 
         } else {
 
-            handledSessionUserId = null;
+    handledSessionUserId = null;
 
-            currentProfile = null;
+    currentProfile = null;
+    currentAdminRole = null;
+    isAdminUser = false;
 
-            dashboard.hidden = true;
+    adminDashboard.hidden = true;
+    adminMenuLabel.hidden = true;
+    adminNavigation.hidden = true;
+
+    dashboard.hidden = true;
+
+    registrationSection.hidden = false;
+}
 
             registrationSection.hidden = false;
 
@@ -999,7 +1343,14 @@ logoutBtn.addEventListener(
 
             currentProfile = null;
 
-            handledSessionUserId = null;
+currentAdminRole = null;
+isAdminUser = false;
+
+handledSessionUserId = null;
+
+adminDashboard.hidden = true;
+adminMenuLabel.hidden = true;
+adminNavigation.hidden = true;
 
 
             dashboard.hidden = true;
@@ -1043,12 +1394,13 @@ checkExistingSession();
 
 // SIDEBAR PAGE NAVIGATION
 
+// SIDEBAR PAGE NAVIGATION
+
 const navLinks = document.querySelectorAll(".nav-link");
 
 const dashboardHome = document.getElementById("dashboardHome");
 const dashboardBanner = document.querySelector(".dashboard-banner");
 const dashboardOverview = document.getElementById("dashboardOverview");
-
 
 const profileSection = document.getElementById("profileSection");
 const eventsSection = document.getElementById("eventsSection");
@@ -1056,11 +1408,10 @@ const remindersSection = document.getElementById("remindersSection");
 
 function showPage(page) {
 
-    // Keep the topbar visible on every dashboard page.
     dashboardHome.hidden = false;
 
     dashboardBanner.hidden = page !== "dashboardHome";
-dashboardOverview.hidden = page !== "dashboardHome";
+    dashboardOverview.hidden = page !== "dashboardHome";
     profileSection.hidden = page !== "profileSection";
     eventsSection.hidden = page !== "eventsSection";
     remindersSection.hidden = page !== "remindersSection";
@@ -1080,7 +1431,7 @@ dashboardOverview.hidden = page !== "dashboardHome";
 
 navLinks.forEach(link => {
 
-    link.addEventListener("click", function (event) {
+    link.addEventListener("click", function(event) {
 
         event.preventDefault();
 
@@ -1091,13 +1442,62 @@ navLinks.forEach(link => {
     });
 
 });
+
+
+// ADMIN DASHBOARD NAVIGATION
+
+const adminNavLinks =
+    document.querySelectorAll(".admin-nav-link");
+
+function showAdminPage(page) {
+
+    const adminPages = [
+        "adminOverview",
+        "adminStudents",
+        "adminEvents"
+    ];
+
+    adminPages.forEach(pageId => {
+        document.getElementById(pageId).hidden =
+            pageId !== page;
+    });
+
+    adminNavLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + page
+        );
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+adminNavLinks.forEach(link => {
+
+    link.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        const page = this.getAttribute("href").substring(1);
+
+        showAdminPage(page);
+
+    });
+
+});
+
+
 // DASHBOARD SHORTCUT NAVIGATION
 
-const shortcutLinks = document.querySelectorAll(".dashboard-shortcut");
+const shortcutLinks =
+    document.querySelectorAll(".dashboard-shortcut");
 
 shortcutLinks.forEach(link => {
 
-    link.addEventListener("click", function (event) {
+    link.addEventListener("click", function(event) {
 
         event.preventDefault();
 
@@ -1110,6 +1510,7 @@ shortcutLinks.forEach(link => {
 });
 
 showPage("dashboardHome");
+
 
 // CLOSE EVENT DETAILS POPUP
 
