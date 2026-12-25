@@ -619,31 +619,29 @@ async function loadEvents(profile) {
     // Filter events by branch, year and date.
 
     const relevantEvents = (events || []).filter(
-        event => {
+    event => {
 
-            const eventDate = new Date(event.start_at);
+        const eventDate = new Date(event.start_at);
 
-            const branchMatches =
-                !event.branch ||
-                event.branch === "All" ||
-                event.branch === profile.branch;
+        const branchMatches =
+            !event.branch ||
+            event.branch === "All" ||
+            event.branch === profile.branch;
 
-            const yearMatches =
-                !event.study_year ||
-                event.study_year === "All" ||
-                String(event.study_year) ===
-                    String(profile.study_year);
+        const yearMatches =
+            !event.study_year ||
+            event.study_year === "All" ||
+            String(event.study_year) ===
+                String(profile.study_year);
 
-            return (
-                !Number.isNaN(eventDate.getTime()) &&
-                eventDate >= now &&
-                branchMatches &&
-                yearMatches
-            );
-
-        }
-    );
-
+        return (
+            !Number.isNaN(eventDate.getTime()) &&
+            eventDate >= now &&
+            branchMatches &&
+            yearMatches
+        );
+    }
+);
 
     if (relevantEvents.length === 0) {
 
@@ -704,9 +702,13 @@ eventHTML += `
         </p>
 
         <p>
-            <strong>Event Date:</strong>
-            ${formatDate(event.start_at)}
-        </p>
+    <strong>Event Date:</strong>
+    ${
+        event.event_code === "EVT020"
+            ? "8–9 April 2027 (Time: To Be Announced)"
+            : formatDate(event.start_at)
+    }
+</p>
 
         <p>
             <strong>Registration Deadline:</strong>
