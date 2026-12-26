@@ -1443,7 +1443,24 @@ async function getStudentProfile(user) {
 // 18. DISPLAY STUDENT PROFILE
 
 function displayStudentProfile(profile) {
+        // UPDATE STUDENT PROFILE INITIALS
 
+    const firstNameInitial =
+        (profile.full_name || "U").trim().charAt(0).toUpperCase();
+
+    const topbarInitial =
+        document.querySelector(".topbar-profile span");
+
+    const profileCardInitial =
+        document.querySelector(".profile-card .profile-icon");
+
+    if (topbarInitial) {
+        topbarInitial.textContent = firstNameInitial;
+    }
+
+    if (profileCardInitial) {
+        profileCardInitial.textContent = firstNameInitial;
+    }
     if (studentWelcome) {
 
         studentWelcome.textContent =
@@ -1535,29 +1552,31 @@ async function loadEvents(profile) {
 
     const relevantEvents = (events || []).filter(event => {
 
-        const eventDate = new Date(event.start_at);
+    const eventDate = new Date(event.start_at);
 
+    const eventEndDate = event.end_at
+        ? new Date(event.end_at)
+        : eventDate;
 
-        const branchMatches =
-            !event.branch ||
-            event.branch.toLowerCase() === "all" ||
-            event.branch === profile.branch;
+    const branchMatches =
+        !event.branch ||
+        event.branch.toLowerCase() === "all" ||
+        event.branch === profile.branch;
 
+    const yearMatches =
+        !event.study_year ||
+        String(event.study_year).toLowerCase() === "all" ||
+        String(event.study_year) === String(profile.study_year);
 
-        const yearMatches =
-            !event.study_year ||
-            String(event.study_year).toLowerCase() === "all" ||
-            String(event.study_year) === String(profile.study_year);
+    return (
+        !Number.isNaN(eventDate.getTime()) &&
+        !Number.isNaN(eventEndDate.getTime()) &&
+        eventEndDate >= now &&
+        branchMatches &&
+        yearMatches
+    );
 
-
-        return (
-            !Number.isNaN(eventDate.getTime()) &&
-            eventDate >= now &&
-            branchMatches &&
-            yearMatches
-        );
-
-    });
+});
 
 
     if (relevantEvents.length === 0) {
