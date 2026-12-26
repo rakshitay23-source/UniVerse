@@ -21,7 +21,8 @@ const supabaseClient = window.supabase.createClient(
 console.log("UniVerse connected to Supabase!");
 
 
-// 2. GET HTML ELEMENTS
+
+ // 2. GET HTML ELEMENTS
 
 const getElement = id => document.getElementById(id);
 
@@ -34,6 +35,9 @@ const otpForm = getElement("otpForm");
 const otpInput = getElement("otpInput");
 const resendOtpBtn = getElement("resendOtpBtn");
 const backToAuthBtn = getElement("backToAuthBtn");
+
+const setPasswordBox = getElement("setPasswordBox");
+const setPasswordForm = getElement("setPasswordForm");
 
 const registerBox = getElement("registerBox");
 const loginBox = getElement("loginBox");
@@ -82,6 +86,8 @@ let handledSessionUserId = null;
 
 let pendingOtpEmail = "";
 let pendingOtpMode = "";
+let isSettingPassword =
+    localStorage.getItem("universe_password_setup_pending") === "true";
 
 
 // 4. HELPER FUNCTIONS
@@ -389,6 +395,7 @@ if (registrationForm) {
 }
 
 
+
 // 7. EXISTING STUDENT LOGIN
 
 if (loginForm) {
@@ -402,11 +409,14 @@ if (loginForm) {
             const email = getElement("loginEmail")
                 ?.value.trim().toLowerCase();
 
+            const password = getElement("loginPassword")
+                ?.value;
 
-            if (!email) {
+
+            if (!email || !password) {
 
                 showMessage(
-                    "Please enter your registered email.",
+                    "Please enter your email and password.",
                     true
                 );
 
@@ -416,8 +426,74 @@ if (loginForm) {
 
             try {
 
-                showMessage("Sending your login OTP...");
+                showMessage("Signing in...");
 
+
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+
+                        email: email,
+                        password: password
+
+                    });
+
+
+                if (error) throw error;
+
+
+                if (data.user) {
+
+                    showMessage(
+                        "Login successful. Opening your dashboard..."
+                    );
+
+                }
+
+
+            } catch (error) {
+
+                console.error("Login error:", error);
+
+                showMessage(
+                    error.message ||
+                    "Unable to sign in. Please check your email and password.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// 8. EXISTING STUDENT PASSWORD SETUP
+
+const setupPasswordBtn = getElement("setupPasswordBtn");
+
+if (setupPasswordBtn) {
+
+    setupPasswordBtn.addEventListener(
+        "click",
+        async function () {
+
+            const email = getElement("loginEmail")
+                ?.value.trim().toLowerCase();
+
+            if (!email) {
+
+                showMessage(
+                    "Please enter your registered email first.",
+                    true
+                );
+
+                return;
+            }
+
+            try {
+
+                showMessage("Sending password setup verification code...");
 
                 const { error } =
                     await supabaseClient.auth.signInWithOtp({
@@ -430,32 +506,31 @@ if (loginForm) {
 
                     });
 
-
                 if (error) throw error;
 
-
                 pendingOtpEmail = email;
-                pendingOtpMode = "login";
+                pendingOtpMode = "setup";
 
                 setHidden(registerBox, true);
                 setHidden(loginBox, true);
                 setHidden(otpBox, false);
+                setHidden(setPasswordBox, true);
 
                 if (otpInput) {
                     otpInput.value = "";
                 }
 
                 showMessage(
-                    "A 6-digit login code has been sent to your email."
+                    "A verification code has been sent to your email."
                 );
-
 
             } catch (error) {
 
-                console.error("Login error:", error);
+                console.error("Password setup error:", error);
 
                 showMessage(
-                    error.message || "Unable to send login OTP.",
+                    error.message ||
+                    "Unable to send verification code.",
                     true
                 );
 
@@ -467,7 +542,8 @@ if (loginForm) {
 }
 
 
-// 8. VERIFY OTP
+
+// 9. OTP VERIFICATION
 
 if (otpForm) {
 
@@ -494,7 +570,7 @@ if (otpForm) {
             if (!pendingOtpEmail) {
 
                 showMessage(
-                    "Please start registration or login again.",
+                    "Please start registration or password setup again.",
                     true
                 );
 
@@ -505,6 +581,9 @@ if (otpForm) {
             try {
 
                 showMessage("Verifying your OTP...");
+
+                // Prevent automatic dashboard opening
+                isSettingPassword = true;
 
 
                 const { data, error } =
@@ -521,15 +600,47 @@ if (otpForm) {
 
 
                 if (data.session) {
+                    localStorage.setItem(
+    "universe_password_setup_pending",
+    "true"
+);
+                    setHidden(registerBox, true);
+                    const passwordSetupEmail = getElement("passwordSetupEmail");
+
+if (passwordSetupEmail) {
+    passwordSetupEmail.value = pendingOtpEmail;
+}
+                    setHidden(loginBox, true);
+                    setHidden(otpBox, true);
+                    setHidden(setPasswordBox, false);
+
+                    if (getElement("newPassword")) {
+                        getElement("newPassword").value = "";
+                    }
+
+                    if (getElement("confirmPassword")) {
+                        getElement("confirmPassword").value = "";
+                    }
 
                     showMessage(
-                        "Email verified successfully. Opening your dashboard..."
+                        "Email verified successfully. Please create your password."
+                    );
+
+                } else {
+
+                    isSettingPassword = false;
+
+                    showMessage(
+                        "Verification completed, but no session was created. Please try again.",
+                        true
                     );
 
                 }
 
 
             } catch (error) {
+
+                isSettingPassword = false;
 
                 console.error("OTP verification error:", error);
 
@@ -546,6 +657,101 @@ if (otpForm) {
 }
 
 
+ // 10. SET PASSWORD
+
+if (setPasswordForm) {
+
+    setPasswordForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+            const newPassword =
+                getElement("newPassword")?.value;
+
+            const confirmPassword =
+                getElement("confirmPassword")?.value;
+
+
+            if (!newPassword || newPassword.length < 8) {
+
+                showMessage(
+                    "Password must contain at least 8 characters.",
+                    true
+                );
+
+                return;
+            }
+
+
+            if (newPassword !== confirmPassword) {
+
+                showMessage(
+                    "Passwords do not match. Please try again.",
+                    true
+                );
+
+                return;
+            }
+
+
+            try {
+
+                showMessage("Setting up your password...");
+
+                const { data, error } =
+                    await supabaseClient.auth.updateUser({
+                        password: newPassword
+                    });
+
+                if (error) throw error;
+
+                if (!data.user) {
+                    throw new Error(
+                        "Unable to retrieve your account details."
+                    );
+                }
+
+                isSettingPassword = false;
+
+localStorage.removeItem(
+    "universe_password_setup_pending"
+);
+
+pendingOtpEmail = "";
+pendingOtpMode = "";
+
+
+                setPasswordForm.reset();
+
+                setHidden(setPasswordBox, true);
+
+                showMessage(
+                    "Password created successfully. Opening your dashboard..."
+                );
+
+                await showDashboard(data.user);
+
+            } catch (error) {
+
+                console.error("Password setup error:", error);
+
+                showMessage(
+                    error.message ||
+                    "Unable to set your password. Please try again.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+
 // 9. RESEND OTP
 
 if (resendOtpBtn) {
@@ -557,7 +763,7 @@ if (resendOtpBtn) {
             if (!pendingOtpEmail) {
 
                 showMessage(
-                    "Please start registration or login again.",
+                    "Please start registration or password setup again.",
                     true
                 );
 
@@ -590,7 +796,9 @@ if (resendOtpBtn) {
                     otpInput.value = "";
                 }
 
-                showMessage("A new OTP has been sent to your email.");
+                showMessage(
+                    "A new verification code has been sent to your email."
+                );
 
 
             } catch (error) {
@@ -598,7 +806,8 @@ if (resendOtpBtn) {
                 console.error("Resend OTP error:", error);
 
                 showMessage(
-                    error.message || "Unable to resend OTP.",
+                    error.message ||
+                    "Unable to resend OTP. Please try again.",
                     true
                 );
 
@@ -610,6 +819,7 @@ if (resendOtpBtn) {
 }
 
 
+
 // 10. BACK TO REGISTRATION / LOGIN
 
 if (backToAuthBtn) {
@@ -619,6 +829,8 @@ if (backToAuthBtn) {
         function () {
 
             setHidden(otpBox, true);
+            setHidden(setPasswordBox, true);
+
 
             if (pendingOtpMode === "register") {
 
@@ -637,12 +849,19 @@ if (backToAuthBtn) {
                 otpInput.value = "";
             }
 
+
+            pendingOtpEmail = "";
+            pendingOtpMode = "";
+
+            isSettingPassword = false;
+
             showMessage("");
 
         }
     );
 
 }
+
 
 
 // 11. SAVE STUDENT PROFILE
@@ -2089,12 +2308,16 @@ async function showDashboard(user) {
 }
 
 
-// 24. AUTHENTICATION SESSION LISTENER
-
+//24. Authentication
 supabaseClient.auth.onAuthStateChange(
     function (event, session) {
 
         if (session?.user) {
+
+            // Do not open dashboard while password setup is active
+            if (isSettingPassword) {
+                return;
+            }
 
             setTimeout(() => {
                 showDashboard(session.user);
@@ -2123,6 +2346,7 @@ supabaseClient.auth.onAuthStateChange(
 );
 
 
+
 // 25. CHECK EXISTING SESSION
 
 async function checkExistingSession() {
@@ -2146,14 +2370,43 @@ async function checkExistingSession() {
 
     if (session?.user) {
 
+        const passwordSetupPending =
+            localStorage.getItem(
+                "universe_password_setup_pending"
+            ) === "true";
+
+        if (passwordSetupPending) {
+
+            isSettingPassword = true;
+
+            setHidden(registrationSection, false);
+            setHidden(registerBox, true);
+            setHidden(loginBox, true);
+            setHidden(otpBox, true);
+            setHidden(setPasswordBox, false);
+
+            const passwordSetupEmail =
+                getElement("passwordSetupEmail");
+
+            if (passwordSetupEmail) {
+                passwordSetupEmail.value =
+                    session.user.email || "";
+            }
+
+            showMessage(
+                "Please create your password to continue."
+            );
+
+            return;
+        }
+
         await showDashboard(session.user);
-
     }
-
 }
 
 
-// 26. LOGOUT
+
+ // 26. LOGOUT
 
 if (logoutBtn) {
 
@@ -2162,60 +2415,47 @@ if (logoutBtn) {
         async function () {
 
             logoutBtn.disabled = true;
-
             logoutBtn.textContent = "Logging out...";
-
 
             try {
 
                 const { error } =
                     await supabaseClient.auth.signOut();
 
-
-                if (error) {
-                    throw error;
-                }
-
+                if (error) throw error;
 
                 currentProfile = null;
-
                 currentAdminRole = null;
-
                 isAdminUser = false;
-
                 handledSessionUserId = null;
 
-
+                pendingOtpEmail = "";
+                pendingOtpMode = "";
+                isSettingPassword = false;
+                localStorage.removeItem(
+    "universe_password_setup_pending"
+);
                 setHidden(adminDashboard, true);
                 setHidden(adminMenuLabel, true);
                 setHidden(adminNavigation, true);
 
                 setHidden(dashboard, true);
-
                 setHidden(registrationSection, false);
 
-
                 setHidden(otpBox, true);
+                setHidden(setPasswordBox, true);
 
                 setHidden(registerBox, false);
                 setHidden(loginBox, true);
 
-
                 registrationForm?.reset();
-
                 loginForm?.reset();
-
                 otpForm?.reset();
-
-
-                pendingOtpEmail = "";
-                pendingOtpMode = "";
-
+                setPasswordForm?.reset();
 
                 showMessage(
                     "You have successfully logged out."
                 );
-
 
             } catch (error) {
 
@@ -2226,11 +2466,9 @@ if (logoutBtn) {
                     true
                 );
 
-
             } finally {
 
                 logoutBtn.disabled = false;
-
                 logoutBtn.textContent = "Logout";
 
             }
@@ -2239,6 +2477,7 @@ if (logoutBtn) {
     );
 
 }
+
 
 
 // 27. CLOSE EVENT DETAILS POPUP

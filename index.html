@@ -196,39 +196,58 @@
                             Sign in to continue to your dashboard.
                         </p>
 
-                        <form id="loginForm">
+                       <form id="loginForm">
 
-                            <div class="form-group">
-                                <label for="loginEmail">Registered Email</label>
+    <div class="form-group">
+        <label for="loginEmail">Registered Email</label>
+        <input
+            type="email"
+            id="loginEmail"
+            placeholder="Enter your registered email"
+            autocomplete="email"
+            required
+        >
+    </div>
 
-                                <input type="email" id="loginEmail"
-                                    placeholder="Enter your registered email"
-                                    autocomplete="email" required>
-                            </div>
+    <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+        >
+    </div>
 
-                            <button type="submit" class="auth-submit">
-                                Send Login OTP
-                                <span>→</span>
-                            </button>
+    <button type="submit" class="auth-submit">
+        Sign In
+        <span>→</span>
+    </button>
 
-                        </form>
+</form>
+
+<button type="button" id="setupPasswordBtn">
+    First time here? Set up your password
+</button> 
 
                     </div>
 
-                    <!-- OTP VERIFICATION -->
+                 
+<!-- OTP VERIFICATION -->
 
-                    <div id="otpBox" class="auth-box" hidden>
+<div id="otpBox" class="auth-box" hidden>
 
-                        <h3>Verify your email</h3>
+    <h3>Verify your email</h3>
 
-                        <p class="form-description">
-                            Enter the 6-digit verification code sent to your email.
-                        </p>
+    <p class="form-description">
+        Enter the 6-digit verification code sent to your email.
+    </p>
 
-                        <form id="otpForm">
+    <form id="otpForm">
 
-                            <div class="form-group">
-                                <label for="otpInput">Verification Code</label>
+        <div class="form-group">
+            <label for="otpInput">Verification Code</label>
 
             <input
                 type="text"
@@ -259,19 +278,71 @@
 
 </div>
 
+
+<!-- PASSWORD SETUP -->
+
+<div id="setPasswordBox" class="auth-box" hidden>
+
+    <h3>Set Up Your Password</h3>
+
+    <p class="form-description">
+        Create a password for future sign-ins.
+    </p>
+
+    <form id="setPasswordForm">
+        <input
+    type="email"
+    id="passwordSetupEmail"
+    name="username"
+    autocomplete="username"
+    hidden
+>
+        <div class="form-group">
+            <label for="newPassword">New Password</label>
+
+            <input
+                type="password"
+                id="newPassword"
+                placeholder="Enter new password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Re-enter password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+        </div>
+
+        <button type="submit" class="auth-submit">
+            Set Password & Continue
+            <span>→</span>
+        </button>
+
+    </form>
+
+</div>
+
+
 <p id="authMessage" role="status"
-    aria-live="polite"></p>
+   aria-live="polite"></p>
 
-                    <p class="auth-note">
-                        By continuing, you agree to use UniVerse
-                        responsibly and respectfully.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
+<p class="auth-note">
+    By continuing, you agree to use UniVerse
+    responsibly and respectfully.
+</p>
+   </div>
+</div>
+</section>
 
 
         <!-- STUDENT DASHBOARD -->
