@@ -411,7 +411,7 @@
     <!-- EVENT MANAGEMENT -->
      <form id="adminEventForm">
 
-    <h3>Add New Event</h3>
+    <h3 id="adminEventFormHeading">Add New Event</h3>
 
     <input
         type="text"
@@ -419,6 +419,11 @@
         placeholder="Event Title"
         required
     >
+    <input
+    type="text"
+    id="adminEventOrganiser"
+    placeholder="Organiser Name"
+>
 
     <textarea
         id="adminEventDescription"
@@ -462,7 +467,13 @@
         placeholder="Registration URL"
     >
 
-    <button type="submit">Add Event</button>
+    <button type="submit" id="adminEventSubmitButton">
+    Add Event
+</button>
+
+<button type="button" id="cancelEditEventButton" hidden>
+    Cancel Edit
+</button>
 
 </form>
     <section class="dashboard-content" id="adminEvents">

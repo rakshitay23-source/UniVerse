@@ -1,51 +1,15 @@
 
 // ==========================================
-// UNIVERSE - BACKEND JAVASCRIPT
+// UNIVERSE - COMPLETE UPDATED BACKEND JAVASCRIPT
 // ==========================================
 
 
 // 1. SUPABASE CONFIGURATION
 
-
-// 2. GET HTML ELEMENTS
-
-const registrationSection =
-    document.getElementById("registrationSection");
-
-const registrationForm =
-    document.getElementById("registrationForm");
-
-const loginForm =
-    document.getElementById("loginForm");
-    // OTP ELEMENTS
-
-const otpBox =
-    document.getElementById("otpBox");
-
-const otpForm =
-    document.getElementById("otpForm");
-
-const otpInput =
-    document.getElementById("otpInput");
-
-const resendOtpBtn =
-    document.getElementById("resendOtpBtn");
-
-const backToAuthBtn =
-    document.getElementById("backToAuthBtn");
-
-// OTP STATE
-
-let pendingOtpEmail = "";
-let pendingOtpMode = "";
-
-const registerBox =
-    document.getElementById("registerBox");
-
-const loginBox =
-    document.getElementById("loginBox");const SUPABASE_URL =
+const SUPABASE_URL =
     "https://abjbfezftjzsgdgrjmyd.supabase.co";
 
+// Keep your existing publishable key.
 const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_BtPQeuGDDWu_siUv2eW9-w_WYQxcluR";
 
@@ -57,55 +21,55 @@ const supabaseClient = window.supabase.createClient(
 console.log("UniVerse connected to Supabase!");
 
 
+// 2. GET HTML ELEMENTS
 
-const showRegisterBtn =
-    document.getElementById("showRegisterBtn");
+const getElement = id => document.getElementById(id);
 
-const showLoginBtn =
-    document.getElementById("showLoginBtn");
+const registrationSection = getElement("registrationSection");
+const registrationForm = getElement("registrationForm");
+const loginForm = getElement("loginForm");
 
-const authMessage =
-    document.getElementById("authMessage");
+const otpBox = getElement("otpBox");
+const otpForm = getElement("otpForm");
+const otpInput = getElement("otpInput");
+const resendOtpBtn = getElement("resendOtpBtn");
+const backToAuthBtn = getElement("backToAuthBtn");
 
-const dashboard =
-    document.getElementById("dashboard");
-    // ADMIN DASHBOARD ELEMENTS
+const registerBox = getElement("registerBox");
+const loginBox = getElement("loginBox");
 
-const adminDashboard =
-    document.getElementById("adminDashboard");
+const showRegisterBtn = getElement("showRegisterBtn");
+const showLoginBtn = getElement("showLoginBtn");
+const authMessage = getElement("authMessage");
 
-const adminMenuLabel =
-    document.getElementById("adminMenuLabel");
+const dashboard = getElement("dashboard");
 
-const adminNavigation =
-    document.getElementById("adminNavigation");
+const adminDashboard = getElement("adminDashboard");
+const adminMenuLabel = getElement("adminMenuLabel");
+const adminNavigation = getElement("adminNavigation");
 
-const adminStudentCount =
-    document.getElementById("adminStudentCount");
+const adminStudentCount = getElement("adminStudentCount");
+const adminEventCount = getElement("adminEventCount");
+const adminStudentsContainer = getElement("adminStudentsContainer");
+const adminEventsContainer = getElement("adminEventsContainer");
 
-const adminEventCount =
-    document.getElementById("adminEventCount");
+const studentWelcome = getElement("studentWelcome");
+const studentDetails = getElement("studentDetails");
+const eventsContainer = getElement("eventsContainer");
+const remindersContainer = getElement("remindersContainer");
 
-const adminStudentsContainer =
-    document.getElementById("adminStudentsContainer");
+const logoutBtn = getElement("logoutBtn");
 
-const adminEventsContainer =
-    document.getElementById("adminEventsContainer");
+const dashboardHome = getElement("dashboardHome");
+const dashboardBanner = document.querySelector(".dashboard-banner");
+const dashboardOverview = getElement("dashboardOverview");
 
-const studentWelcome =
-    document.getElementById("studentWelcome");
+const profileSection = getElement("profileSection");
+const eventsSection = getElement("eventsSection");
+const remindersSection = getElement("remindersSection");
 
-const studentDetails =
-    document.getElementById("studentDetails");
-
-const eventsContainer =
-    document.getElementById("eventsContainer");
-
-const remindersContainer =
-    document.getElementById("remindersContainer");
-
-const logoutBtn =
-    document.getElementById("logoutBtn");
+const eventDetailsModal = getElement("eventDetailsModal");
+const closeEventModal = getElement("closeEventModal");
 
 
 // 3. APPLICATION STATE
@@ -113,12 +77,18 @@ const logoutBtn =
 let currentProfile = null;
 let currentAdminRole = null;
 let isAdminUser = false;
+
 let handledSessionUserId = null;
+
+let pendingOtpEmail = "";
+let pendingOtpMode = "";
 
 
 // 4. HELPER FUNCTIONS
 
 function showMessage(message, isError = false) {
+
+    if (!authMessage) return;
 
     authMessage.textContent = message;
 
@@ -163,9 +133,7 @@ function formatDate(dateValue) {
 
 function safeRegistrationURL(url) {
 
-    if (!url) {
-        return null;
-    }
+    if (!url) return null;
 
     try {
 
@@ -186,310 +154,525 @@ function safeRegistrationURL(url) {
 }
 
 
-// 5. SWITCH BETWEEN REGISTER AND LOGIN
+function setHidden(element, hidden) {
 
-showRegisterBtn.addEventListener("click", function () {
-
-    registerBox.hidden = false;
-    loginBox.hidden = true;
-
-    showRegisterBtn.classList.add("active");
-    showLoginBtn.classList.remove("active");
-
-    showMessage("");
-
-});
-
-showLoginBtn.addEventListener("click", function () {
-
-    registerBox.hidden = true;
-    loginBox.hidden = false;
-
-    showLoginBtn.classList.add("active");
-    showRegisterBtn.classList.remove("active");
-
-    showMessage("");
-
-});
-
-
-// 6. STUDENT REGISTRATION WITH OTP
-
-registrationForm.addEventListener("submit", async function (event) {
-
-    event.preventDefault();
-
-    const studentDetailsData = {
-        full_name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim().toLowerCase(),
-        mobile: document.getElementById("mobile").value.trim(),
-        admission_number: document.getElementById("admissionNumber").value.trim().toUpperCase(),
-        branch: document.getElementById("branch").value,
-        study_year: document.getElementById("year").value
-    };
-
-    if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
-        showMessage("Please enter a valid 10-digit mobile number.", true);
-        return;
+    if (element) {
+        element.hidden = hidden;
     }
 
-    const admissionPrefixes = {
-    "1": "2026B",
-    "2": "2025B",
-    "3": "2024B",
-    "4": "2023B"
-};
-
-const expectedPrefix = admissionPrefixes[studentDetailsData.study_year];
-
-if (
-    studentDetailsData.admission_number.length !== 13 ||
-    !studentDetailsData.admission_number.startsWith(expectedPrefix) ||
-    !/^[A-Z0-9]{13}$/.test(studentDetailsData.admission_number)
-) {
-    showMessage(
-        "Admission number does not match your selected study year.",
-        true
-    );
-    return;
 }
 
-    if (
-        !studentDetailsData.full_name ||
-        !studentDetailsData.email ||
-        !studentDetailsData.admission_number ||
-        !studentDetailsData.branch ||
-        !studentDetailsData.study_year
-    ) {
-        showMessage("Please complete all registration fields.", true);
-        return;
-    }
 
-    
-try {
+// 5. REGISTER / LOGIN SWITCHING
 
-    showMessage("Verifying your admission number...");
+if (showRegisterBtn) {
 
-    const { data: isValid, error: verificationError } =
-        await supabaseClient.rpc("verify_admission", {
-            p_admission_number: studentDetailsData.admission_number,
-            p_branch: studentDetailsData.branch
-        });
+    showRegisterBtn.addEventListener("click", function () {
 
-    if (verificationError) {
-        throw verificationError;
-    }
+        setHidden(registerBox, false);
+        setHidden(loginBox, true);
 
-    if (!isValid) {
-        showMessage(
-            "Invalid admission number or branch. Please check your details.",
-            true
-        );
-        return;
-    }
+        showRegisterBtn.classList.add("active");
+        showLoginBtn?.classList.remove("active");
 
-    showMessage("Sending your verification code...");
+        showMessage("");
 
-    localStorage.setItem(
-        "pendingStudentDetails",
-        JSON.stringify(studentDetailsData)
-    );
-
-    const { error } = await supabaseClient.auth.signInWithOtp({
-        email: studentDetailsData.email,
-        options: {
-            shouldCreateUser: true
-        }
     });
 
-    if (error) throw error;
+}
 
-    pendingOtpEmail = studentDetailsData.email;
-    pendingOtpMode = "register";
 
-    registerBox.hidden = true;
-    loginBox.hidden = true;
-    otpBox.hidden = false;
+if (showLoginBtn) {
 
-    otpInput.value = "";
+    showLoginBtn.addEventListener("click", function () {
 
-    showMessage("A 6-digit verification code has been sent to your email.");
+        setHidden(registerBox, true);
+        setHidden(loginBox, false);
 
-} catch (error) {
+        showLoginBtn.classList.add("active");
+        showRegisterBtn?.classList.remove("active");
 
-    console.error("Registration error:", error);
+        showMessage("");
 
-    showMessage(
-        error.message || "Unable to verify admission number or send OTP.",
-        true
+    });
+
+}
+
+
+// 6. STUDENT REGISTRATION
+
+if (registrationForm) {
+
+    registrationForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+            const studentDetailsData = {
+
+                full_name:
+                    getElement("name")?.value.trim(),
+
+                email:
+                    getElement("email")?.value.trim().toLowerCase(),
+
+                mobile:
+                    getElement("mobile")?.value.trim(),
+
+                admission_number:
+                    getElement("admissionNumber")?.value
+                        .trim()
+                        .toUpperCase(),
+
+                branch:
+                    getElement("branch")?.value,
+
+                study_year:
+                    getElement("year")?.value
+
+            };
+
+
+            if (
+                !studentDetailsData.full_name ||
+                !studentDetailsData.email ||
+                !studentDetailsData.mobile ||
+                !studentDetailsData.admission_number ||
+                !studentDetailsData.branch ||
+                !studentDetailsData.study_year
+            ) {
+
+                showMessage(
+                    "Please complete all registration fields.",
+                    true
+                );
+
+                return;
+            }
+
+
+            if (!/^\d{10}$/.test(studentDetailsData.mobile)) {
+
+                showMessage(
+                    "Please enter a valid 10-digit mobile number.",
+                    true
+                );
+
+                return;
+            }
+
+
+            const admissionPrefixes = {
+
+                "1": "2026B",
+                "2": "2025B",
+                "3": "2024B",
+                "4": "2023B"
+
+            };
+
+
+            const expectedPrefix =
+                admissionPrefixes[studentDetailsData.study_year];
+
+
+            if (
+                !expectedPrefix ||
+                studentDetailsData.admission_number.length !== 13 ||
+                !studentDetailsData.admission_number.startsWith(expectedPrefix) ||
+                !/^[A-Z0-9]{13}$/.test(
+                    studentDetailsData.admission_number
+                )
+            ) {
+
+                showMessage(
+                    "Admission number does not match your selected study year.",
+                    true
+                );
+
+                return;
+            }
+
+
+            try {
+
+                showMessage("Verifying your admission number...");
+
+
+                const {
+                    data: isValid,
+                    error: verificationError
+                } = await supabaseClient.rpc(
+                    "verify_admission",
+                    {
+                        p_admission_number:
+                            studentDetailsData.admission_number,
+
+                        p_branch:
+                            studentDetailsData.branch
+                    }
+                );
+
+
+                if (verificationError) {
+                    throw verificationError;
+                }
+
+
+                if (!isValid) {
+
+                    showMessage(
+                        "Invalid admission number or branch. Please check your details.",
+                        true
+                    );
+
+                    return;
+                }
+
+
+                localStorage.setItem(
+                    "pendingStudentDetails",
+                    JSON.stringify(studentDetailsData)
+                );
+
+
+                showMessage("Sending your verification code...");
+
+
+                const { error } =
+                    await supabaseClient.auth.signInWithOtp({
+
+                        email: studentDetailsData.email,
+
+                        options: {
+                            shouldCreateUser: true
+                        }
+
+                    });
+
+
+                if (error) throw error;
+
+
+                pendingOtpEmail = studentDetailsData.email;
+                pendingOtpMode = "register";
+
+                setHidden(registerBox, true);
+                setHidden(loginBox, true);
+                setHidden(otpBox, false);
+
+                if (otpInput) {
+                    otpInput.value = "";
+                }
+
+                showMessage(
+                    "A 6-digit verification code has been sent to your email."
+                );
+
+
+            } catch (error) {
+
+                console.error("Registration error:", error);
+
+                showMessage(
+                    error.message ||
+                    "Unable to verify admission number or send OTP.",
+                    true
+                );
+
+            }
+
+        }
     );
 
-    }
-
-});
+}
 
 
+// 7. EXISTING STUDENT LOGIN
 
-// 7. EXISTING STUDENT LOGIN WITH OTP
+if (loginForm) {
 
-loginForm.addEventListener("submit", async function (event) {
+    loginForm.addEventListener(
+        "submit",
+        async function (event) {
 
-    event.preventDefault();
+            event.preventDefault();
 
-    const email = document.getElementById("loginEmail")
-        .value.trim().toLowerCase();
+            const email = getElement("loginEmail")
+                ?.value.trim().toLowerCase();
 
-    if (!email) {
-        showMessage("Please enter your registered email.", true);
-        return;
-    }
 
-    try {
+            if (!email) {
 
-        showMessage("Sending your login OTP...");
+                showMessage(
+                    "Please enter your registered email.",
+                    true
+                );
 
-        const { error } = await supabaseClient.auth.signInWithOtp({
-            email: email,
-            options: {
-                shouldCreateUser: false
+                return;
             }
-        });
-
-        if (error) throw error;
-
-        pendingOtpEmail = email;
-        pendingOtpMode = "login";
-
-        registerBox.hidden = true;
-        loginBox.hidden = true;
-        otpBox.hidden = false;
-
-        otpInput.value = "";
-
-        showMessage("A 6-digit login code has been sent to your email.");
-
-    } catch (error) {
-
-        showMessage(error.message || "Unable to send login OTP.", true);
-
-    }
-
-});
 
 
-// 7A. VERIFY OTP
+            try {
 
-otpForm.addEventListener("submit", async function (event) {
+                showMessage("Sending your login OTP...");
 
-    event.preventDefault();
 
-    const token = otpInput.value.trim();
+                const { error } =
+                    await supabaseClient.auth.signInWithOtp({
 
-    if (!/^\d{6}$/.test(token)) {
-        showMessage("Please enter a valid 6-digit OTP.", true);
-        return;
-    }
+                        email: email,
 
-    try {
+                        options: {
+                            shouldCreateUser: false
+                        }
 
-        showMessage("Verifying your OTP...");
+                    });
 
-        const { data, error } = await supabaseClient.auth.verifyOtp({
-            email: pendingOtpEmail,
-            token: token,
-            type: "email"
-        });
 
-        if (error) throw error;
+                if (error) throw error;
 
-        if (data.session) {
-            showMessage("Email verified successfully. Opening your dashboard...");
+
+                pendingOtpEmail = email;
+                pendingOtpMode = "login";
+
+                setHidden(registerBox, true);
+                setHidden(loginBox, true);
+                setHidden(otpBox, false);
+
+                if (otpInput) {
+                    otpInput.value = "";
+                }
+
+                showMessage(
+                    "A 6-digit login code has been sent to your email."
+                );
+
+
+            } catch (error) {
+
+                console.error("Login error:", error);
+
+                showMessage(
+                    error.message || "Unable to send login OTP.",
+                    true
+                );
+
+            }
+
         }
+    );
 
-    } catch (error) {
-
-        showMessage(error.message || "Invalid or expired OTP.", true);
-
-    }
-
-});
+}
 
 
-// 7B. RESEND OTP
+// 8. VERIFY OTP
 
-resendOtpBtn.addEventListener("click", async function () {
+if (otpForm) {
 
-    if (!pendingOtpEmail) {
-        showMessage("Please start registration or login again.", true);
-        return;
-    }
+    otpForm.addEventListener(
+        "submit",
+        async function (event) {
 
-    try {
+            event.preventDefault();
 
-        showMessage("Sending a new OTP...");
+            const token = otpInput?.value.trim();
 
-        const { error } = await supabaseClient.auth.signInWithOtp({
-            email: pendingOtpEmail,
-            options: {
-                shouldCreateUser: pendingOtpMode === "register"
+
+            if (!/^\d{6}$/.test(token || "")) {
+
+                showMessage(
+                    "Please enter a valid 6-digit OTP.",
+                    true
+                );
+
+                return;
             }
-        });
-
-        if (error) throw error;
-
-        otpInput.value = "";
-
-        showMessage("A new OTP has been sent to your email.");
-
-    } catch (error) {
-
-        showMessage(error.message || "Unable to resend OTP.", true);
-
-    }
-
-});
 
 
-// 7C. BACK TO REGISTRATION OR LOGIN
+            if (!pendingOtpEmail) {
 
-backToAuthBtn.addEventListener("click", function () {
+                showMessage(
+                    "Please start registration or login again.",
+                    true
+                );
 
-    otpBox.hidden = true;
+                return;
+            }
 
-    if (pendingOtpMode === "register") {
-        registerBox.hidden = false;
-        loginBox.hidden = true;
-    } else {
-        registerBox.hidden = true;
-        loginBox.hidden = false;
-    }
 
-    otpInput.value = "";
+            try {
 
-    showMessage("");
+                showMessage("Verifying your OTP...");
 
-});
 
-// 8. SAVE STUDENT PROFILE
+                const { data, error } =
+                    await supabaseClient.auth.verifyOtp({
+
+                        email: pendingOtpEmail,
+                        token: token,
+                        type: "email"
+
+                    });
+
+
+                if (error) throw error;
+
+
+                if (data.session) {
+
+                    showMessage(
+                        "Email verified successfully. Opening your dashboard..."
+                    );
+
+                }
+
+
+            } catch (error) {
+
+                console.error("OTP verification error:", error);
+
+                showMessage(
+                    error.message || "Invalid or expired OTP.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// 9. RESEND OTP
+
+if (resendOtpBtn) {
+
+    resendOtpBtn.addEventListener(
+        "click",
+        async function () {
+
+            if (!pendingOtpEmail) {
+
+                showMessage(
+                    "Please start registration or login again.",
+                    true
+                );
+
+                return;
+            }
+
+
+            try {
+
+                showMessage("Sending a new OTP...");
+
+
+                const { error } =
+                    await supabaseClient.auth.signInWithOtp({
+
+                        email: pendingOtpEmail,
+
+                        options: {
+                            shouldCreateUser:
+                                pendingOtpMode === "register"
+                        }
+
+                    });
+
+
+                if (error) throw error;
+
+
+                if (otpInput) {
+                    otpInput.value = "";
+                }
+
+                showMessage("A new OTP has been sent to your email.");
+
+
+            } catch (error) {
+
+                console.error("Resend OTP error:", error);
+
+                showMessage(
+                    error.message || "Unable to resend OTP.",
+                    true
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// 10. BACK TO REGISTRATION / LOGIN
+
+if (backToAuthBtn) {
+
+    backToAuthBtn.addEventListener(
+        "click",
+        function () {
+
+            setHidden(otpBox, true);
+
+            if (pendingOtpMode === "register") {
+
+                setHidden(registerBox, false);
+                setHidden(loginBox, true);
+
+            } else {
+
+                setHidden(registerBox, true);
+                setHidden(loginBox, false);
+
+            }
+
+
+            if (otpInput) {
+                otpInput.value = "";
+            }
+
+            showMessage("");
+
+        }
+    );
+
+}
+
+
+// 11. SAVE STUDENT PROFILE
 
 async function saveStudentProfile(user) {
 
     const storedDetails =
         localStorage.getItem("pendingStudentDetails");
 
+
     if (!storedDetails) {
         return;
     }
 
+
     let details;
 
     try {
+
         details = JSON.parse(storedDetails);
+
     } catch (error) {
+
         console.error("Invalid saved registration details.");
+
         localStorage.removeItem("pendingStudentDetails");
+
         return;
     }
+
 
     if (
         details.email?.toLowerCase() !==
@@ -497,6 +680,7 @@ async function saveStudentProfile(user) {
     ) {
         return;
     }
+
 
     const profileData = {
 
@@ -516,11 +700,13 @@ async function saveStudentProfile(user) {
 
     };
 
+
     const { error } = await supabaseClient
         .from("profiles")
         .upsert(profileData, {
             onConflict: "id"
         });
+
 
     if (error) {
 
@@ -532,6 +718,7 @@ async function saveStudentProfile(user) {
         throw error;
     }
 
+
     localStorage.removeItem("pendingStudentDetails");
 
     console.log("Student profile saved successfully.");
@@ -539,63 +726,122 @@ async function saveStudentProfile(user) {
 }
 
 
-// 9. FETCH STUDENT PROFILE
-// ADMIN ROLE CHECK
-// ADMIN OVERVIEW DATA
+// 12. CHECK ADMIN ROLE
 
-async function loadAdminOverview() {
+async function checkAdminRole(user) {
 
-    try {
-
-        const { count: studentCount, error: studentError } =
-            await supabaseClient
-                .from("profiles")
-                .select("*", {
-                    count: "exact",
-                    head: true
-                });
-
-        if (studentError) {
-            throw studentError;
-        }
+    currentAdminRole = null;
+    isAdminUser = false;
 
 
-        const { count: eventCount, error: eventError } =
-            await supabaseClient
-                .from("events")
-                .select("*", {
-                    count: "exact",
-                    head: true
-                });
-
-        if (eventError) {
-            throw eventError;
-        }
+    const { data, error } = await supabaseClient
+        .from("admin_users")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
 
 
-        adminStudentCount.textContent = studentCount ?? 0;
-
-        adminEventCount.textContent = eventCount ?? 0;
-
-
-    } catch (error) {
+    if (error) {
 
         console.error(
-            "Admin overview loading error:",
-            error
+            "Admin role checking error:",
+            error.message
         );
 
-        adminStudentCount.textContent = "Error";
-        adminEventCount.textContent = "Error";
+        throw error;
+    }
+
+
+    if (data) {
+
+        currentAdminRole = data.role;
+        isAdminUser = true;
+
+        console.log("Admin detected:", currentAdminRole);
+
+    } else {
+
+        console.log("Regular student account detected.");
 
     }
 
 }
 
 
-// ADMIN STUDENT MANAGEMENT
+// 13. ADMIN OVERVIEW
+
+async function loadAdminOverview() {
+
+    try {
+
+        const {
+            count: studentCount,
+            error: studentError
+        } = await supabaseClient
+            .from("profiles")
+            .select("*", {
+                count: "exact",
+                head: true
+            });
+
+
+        if (studentError) {
+            throw studentError;
+        }
+
+
+        const {
+            count: eventCount,
+            error: eventError
+        } = await supabaseClient
+            .from("events")
+            .select("*", {
+                count: "exact",
+                head: true
+            });
+
+
+        if (eventError) {
+            throw eventError;
+        }
+
+
+        if (adminStudentCount) {
+            adminStudentCount.textContent = studentCount ?? 0;
+        }
+
+        if (adminEventCount) {
+            adminEventCount.textContent = eventCount ?? 0;
+        }
+
+
+    } catch (error) {
+
+        console.error("Admin overview error:", error);
+
+        if (adminStudentCount) {
+            adminStudentCount.textContent = "Error";
+        }
+
+        if (adminEventCount) {
+            adminEventCount.textContent = "Error";
+        }
+
+    }
+
+}
+
+
+// 14. ADMIN STUDENT MANAGEMENT
 
 async function loadAdminStudents() {
+
+    if (!adminStudentsContainer) return;
+
+
+    adminStudentsContainer.textContent =
+        "Loading students...";
+
 
     try {
 
@@ -609,52 +855,566 @@ async function loadAdminStudents() {
                 branch,
                 study_year
             `)
-            .order("full_name", { ascending: true });
+            .order("full_name", {
+                ascending: true
+            });
+
 
         if (error) {
             throw error;
         }
 
+
         if (!data || data.length === 0) {
+
             adminStudentsContainer.textContent =
                 "No registered students found.";
+
             return;
         }
 
+
         adminStudentsContainer.innerHTML = "";
+
 
         data.forEach(student => {
 
-            const studentCard = document.createElement("div");
+            const studentCard =
+                document.createElement("div");
 
             studentCard.className = "dashboard-shortcut";
 
-            const details = document.createElement("p");
+
+            const title =
+                document.createElement("h3");
+
+            title.textContent =
+                student.full_name || "Unnamed Student";
+
+
+            const details =
+                document.createElement("p");
 
             details.textContent =
-                `Name: ${student.full_name || "N/A"} | ` +
                 `Email: ${student.email || "N/A"} | ` +
                 `Mobile: ${student.mobile || "N/A"} | ` +
                 `Admission No.: ${student.admission_number || "N/A"} | ` +
                 `Branch: ${student.branch || "N/A"} | ` +
                 `Year: ${student.study_year || "N/A"}`;
 
-            studentCard.appendChild(details);
+
+            studentCard.append(title, details);
 
             adminStudentsContainer.appendChild(studentCard);
 
         });
+
 
     } catch (error) {
 
         console.error("Admin student loading error:", error);
 
         adminStudentsContainer.textContent =
-            "Unable to load students.";
+            "Unable to load students. Check admin permissions.";
 
     }
 
 }
+
+
+// 15. ADMIN EVENT MANAGEMENT
+
+async function loadAdminEvents() {
+
+    if (!adminEventsContainer) return;
+
+
+    adminEventsContainer.textContent =
+        "Loading events...";
+
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("events")
+            .select(`
+                id,
+                title,
+                organiser,
+                description,
+                branch,
+                study_year,
+                venue,
+                start_at,
+                end_at,
+                registration_deadline,
+                registration_url,
+                
+                status
+            `)
+            .order("start_at", {
+                ascending: true
+            });
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        if (!data || data.length === 0) {
+
+            adminEventsContainer.textContent =
+                "No events found.";
+
+            return;
+        }
+
+
+        adminEventsContainer.innerHTML = "";
+
+
+      data.forEach(event => {
+
+    const eventCard = document.createElement("div");
+
+    eventCard.className = "dashboard-shortcut";
+
+
+    const title = document.createElement("h3");
+
+    title.textContent = event.title || "Untitled Event";
+
+
+    const details = document.createElement("p");
+
+    details.textContent =
+        `Venue: ${event.venue || "N/A"} | ` +
+        `Branch: ${event.branch || "All"} | ` +
+        `Year: ${event.study_year || "All"} | ` +
+        `Start: ${formatDate(event.start_at)} | ` +
+        `Status: ${event.status || "N/A"}`;
+
+
+    const deadline = document.createElement("p");
+
+    deadline.textContent =
+        `Registration deadline: ${formatDate(event.registration_deadline)}`;
+
+    const editButton = document.createElement("button");
+    
+editButton.textContent = "Edit Event";
+editButton.type = "button";
+editButton.style.marginRight = "10px";
+
+editButton.addEventListener("click", () => {
+
+    editingEventId = event.id;
+
+    getElement("adminEventTitle").value =
+        event.title || "";
+
+    getElement("adminEventOrganiser").value =
+        event.organiser || "";
+
+    getElement("adminEventDescription").value =
+        event.description || "";
+
+    getElement("adminEventBranch").value =
+        event.branch || "All";
+
+    getElement("adminEventYear").value =
+        event.study_year || "All";
+
+    getElement("adminEventVenue").value =
+        event.venue || "";
+
+    const toLocalDateTime = (value) => {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "";
+
+        date.setMinutes(
+            date.getMinutes() - date.getTimezoneOffset()
+        );
+
+        return date.toISOString().slice(0, 16);
+    };
+
+    getElement("adminEventStart").value =
+        toLocalDateTime(event.start_at);
+
+    getElement("adminEventEnd").value =
+        toLocalDateTime(event.end_at);
+
+    getElement("adminEventDeadline").value =
+        toLocalDateTime(event.registration_deadline);
+
+    getElement("adminEventUrl").value =
+        event.registration_url || "";
+
+    adminEventFormHeading.textContent = "Edit Event";
+
+    adminEventSubmitButton.textContent = "Update Event";
+
+    cancelEditEventButton.hidden = false;
+
+    adminEventForm.scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+    const deleteButton = document.createElement("button");
+
+    deleteButton.textContent = "Delete Event";
+
+    deleteButton.type = "button";
+
+
+    deleteButton.addEventListener("click", async () => {
+
+        const confirmed = confirm(
+            `Are you sure you want to delete "${event.title}"?`
+        );
+
+        if (!confirmed) return;
+
+
+        deleteButton.disabled = true;
+
+        deleteButton.textContent = "Deleting...";
+
+
+        const { error } = await supabaseClient
+            .from("events")
+            .delete()
+            .eq("id", event.id);
+
+
+        if (error) {
+
+            console.error("Event deletion error:", error);
+
+            alert("Unable to delete event: " + error.message);
+
+            deleteButton.disabled = false;
+
+            deleteButton.textContent = "Delete Event";
+
+            return;
+
+        }
+
+
+        alert("Event deleted successfully!");
+
+        loadAdminEvents();
+
+        loadAdminOverview();
+
+    });
+
+
+    eventCard.append(
+        title,
+        details,
+        deadline,
+        editButton,
+        deleteButton
+    );
+
+
+    adminEventsContainer.appendChild(eventCard);
+
+});  
+
+
+    } catch (error) {
+
+        console.error("Admin event loading error:", error);
+
+        adminEventsContainer.textContent =
+            "Unable to load events. Check admin permissions.";
+
+    }
+
+}
+
+
+// 16. ADD NEW EVENT
+
+const adminEventForm =
+    getElement("adminEventForm");
+
+
+
+   let editingEventId = null;
+
+const adminEventFormHeading =
+    getElement("adminEventFormHeading");
+
+const adminEventSubmitButton =
+    getElement("adminEventSubmitButton");
+
+const cancelEditEventButton =
+    getElement("cancelEditEventButton");
+    if (adminEventForm) {
+
+    if (cancelEditEventButton) {
+
+        cancelEditEventButton.addEventListener("click", () => {
+
+            editingEventId = null;
+
+            adminEventForm.reset();
+
+            adminEventFormHeading.textContent = "Add New Event";
+
+            adminEventSubmitButton.textContent = "Add Event";
+
+            cancelEditEventButton.hidden = true;
+
+        });
+
+    }
+       adminEventForm.addEventListener(
+         "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+
+            if (!isAdminUser) {
+
+                alert("You do not have permission to add events.");
+
+                return;
+            }
+
+
+            const submitButton =
+                adminEventForm.querySelector(
+                    'button[type="submit"]'
+                );
+
+
+            if (submitButton) {
+
+                submitButton.disabled = true;
+
+                submitButton.textContent = "Adding Event...";
+
+            }
+
+
+            try {
+
+                const startValue =
+                    getElement("adminEventStart")?.value;
+
+                const endValue =
+                    getElement("adminEventEnd")?.value;
+
+                const deadlineValue =
+                    getElement("adminEventDeadline")?.value;
+
+
+                if (!startValue) {
+
+                    throw new Error(
+                        "Please select the event start date and time."
+                    );
+
+                }
+
+
+                const startDate = new Date(startValue);
+
+                if (Number.isNaN(startDate.getTime())) {
+
+                    throw new Error(
+                        "Please enter a valid event start date."
+                    );
+
+                }
+
+
+                const eventData = {
+
+                    title:
+                        getElement("adminEventTitle")?.value.trim(),
+                    organiser:
+    getElement("adminEventOrganiser")?.value.trim(),
+                    description:
+                        getElement("adminEventDescription")?.value.trim() || null,
+
+                    branch:
+                        getElement("adminEventBranch")?.value.trim() || "All",
+
+                    study_year:
+                        getElement("adminEventYear")?.value.trim() || "All",
+
+                    venue:
+                        getElement("adminEventVenue")?.value.trim(),
+
+                    start_at:
+                        startDate.toISOString(),
+
+                    end_at:
+                        endValue
+                            ? new Date(endValue).toISOString()
+                            : null,
+
+                    registration_deadline:
+                        deadlineValue
+                            ? new Date(deadlineValue).toISOString()
+                            : null,
+
+                    registration_url:
+                        getElement("adminEventUrl")?.value.trim() || null
+
+                };
+
+
+                if (!eventData.title || !eventData.venue) {
+
+                    throw new Error(
+                        "Event title and venue are required."
+                    );
+
+                }
+
+
+                if (
+                    eventData.end_at &&
+                    (
+                        Number.isNaN(new Date(eventData.end_at).getTime()) ||
+                        new Date(eventData.end_at) <= startDate
+                    )
+                ) {
+
+                    throw new Error(
+                        "Event end time must be after its start time."
+                    );
+
+                }
+
+
+                if (
+                    eventData.registration_deadline &&
+                    Number.isNaN(
+                        new Date(eventData.registration_deadline).getTime()
+                    )
+                ) {
+
+                    throw new Error(
+                        "Please enter a valid registration deadline."
+                    );
+
+                }
+
+
+                if (
+                    eventData.registration_url &&
+                    !safeRegistrationURL(eventData.registration_url)
+                ) {
+
+                    throw new Error(
+                        "Please enter a valid HTTP or HTTPS registration URL."
+                    );
+
+                }
+
+
+                let error;
+
+if (editingEventId !== null) {
+
+    const result = await supabaseClient
+        .from("events")
+        .update(eventData)
+        .eq("id", editingEventId);
+
+    error = result.error;
+
+} else {
+
+    const result = await supabaseClient
+        .from("events")
+        .insert([eventData]);
+
+    error = result.error;
+
+}
+
+if (error) {
+    throw error;
+}
+
+
+                if (error) {
+                    throw error;
+                }
+
+
+                alert(
+    editingEventId !== null
+        ? "Event updated successfully!"
+        : "Event added successfully!"
+);
+
+
+                adminEventForm.reset();
+                 editingEventId = null;
+
+adminEventFormHeading.textContent = "Add New Event";
+
+adminEventSubmitButton.textContent = "Add Event";
+
+cancelEditEventButton.hidden = true;
+
+                await loadAdminEvents();
+
+                await loadAdminOverview();
+
+
+            } catch (error) {
+
+                console.error("Add event error:", error);
+
+                alert(
+                    error.message || "Unable to add event."
+                );
+
+
+            } finally {
+
+                if (submitButton) {
+
+                    submitButton.disabled = false;
+
+                    submitButton.textContent = "Add Event";
+
+                }
+
+            }
+
+        }
+    );
+
+} else {
+
+    console.warn(
+        "Admin event form not found. Add Event functionality is unavailable until the form is added to index.html."
+    );
+
+}
+
+
+// 17. FETCH STUDENT PROFILE
+
 async function getStudentProfile(user) {
 
     const { data, error } = await supabaseClient
@@ -680,13 +1440,20 @@ async function getStudentProfile(user) {
 }
 
 
-// 10. DISPLAY STUDENT PROFILE
-// 10. DISPLAY STUDENT PROFILE
+// 18. DISPLAY STUDENT PROFILE
 
 function displayStudentProfile(profile) {
 
-    studentWelcome.textContent =
-        `Welcome, ${profile.full_name}!`;
+    if (studentWelcome) {
+
+        studentWelcome.textContent =
+            `Welcome, ${profile.full_name || "Student"}!`;
+
+    }
+
+
+    if (!studentDetails) return;
+
 
     studentDetails.innerHTML = `
 
@@ -706,10 +1473,11 @@ function displayStudentProfile(profile) {
                 <strong>Mobile:</strong>
                 ${escapeHTML(profile.mobile || "Not available")}
             </p>
+
             <p>
-    <strong>Admission Number:</strong>
-    ${escapeHTML(profile.admission_number || "Not available")}
-</p>
+                <strong>Admission Number:</strong>
+                ${escapeHTML(profile.admission_number || "Not available")}
+            </p>
 
             <p>
                 <strong>Branch:</strong>
@@ -728,31 +1496,29 @@ function displayStudentProfile(profile) {
 }
 
 
-// 11. FETCH AND DISPLAY EVENTS
+// 19. FETCH AND DISPLAY EVENTS
 
 async function loadEvents(profile) {
 
+    if (!eventsContainer || !remindersContainer) return;
+
+
     eventsContainer.textContent = "Loading events...";
 
-    remindersContainer.textContent =
-        "Loading reminders...";
+    remindersContainer.textContent = "Loading reminders...";
 
 
-    const { data: events, error } =
-        await supabaseClient
-            .from("events")
-            .select("*")
-            .order("start_at", {
-                ascending: true
-            });
+    const { data: events, error } = await supabaseClient
+        .from("events")
+        .select("*")
+        .order("start_at", {
+            ascending: true
+        });
 
 
     if (error) {
 
-        console.error(
-            "Event loading error:",
-            error.message
-        );
+        console.error("Event loading error:", error);
 
         eventsContainer.textContent =
             "Unable to load events. Please try again later.";
@@ -767,23 +1533,22 @@ async function loadEvents(profile) {
     const now = new Date();
 
 
-    // Filter events by branch, year and date.
-
-    const relevantEvents = (events || []).filter(
-    event => {
+    const relevantEvents = (events || []).filter(event => {
 
         const eventDate = new Date(event.start_at);
 
+
         const branchMatches =
             !event.branch ||
-            event.branch === "All" ||
+            event.branch.toLowerCase() === "all" ||
             event.branch === profile.branch;
+
 
         const yearMatches =
             !event.study_year ||
-            event.study_year === "All" ||
-            String(event.study_year) ===
-                String(profile.study_year);
+            String(event.study_year).toLowerCase() === "all" ||
+            String(event.study_year) === String(profile.study_year);
+
 
         return (
             !Number.isNaN(eventDate.getTime()) &&
@@ -791,8 +1556,9 @@ async function loadEvents(profile) {
             branchMatches &&
             yearMatches
         );
-    }
-);
+
+    });
+
 
     if (relevantEvents.length === 0) {
 
@@ -817,10 +1583,9 @@ async function loadEvents(profile) {
 
     relevantEvents.forEach(event => {
 
-        const deadline =
-            event.registration_deadline
-                ? new Date(event.registration_deadline)
-                : null;
+        const deadline = event.registration_deadline
+            ? new Date(event.registration_deadline)
+            : null;
 
 
         const deadlineValid =
@@ -836,81 +1601,80 @@ async function loadEvents(profile) {
             safeRegistrationURL(event.registration_url);
 
 
-        
-eventHTML += `
-
-    <article class="event-card">
-
-        <h4>${escapeHTML(event.title)}</h4>
-
-        <p>
-            ${escapeHTML(event.description || "No description available.")}
-        </p>
-
-        <p>
-            <strong>Venue:</strong>
-            ${escapeHTML(event.venue)}
-        </p>
-
-        <p>
-    <strong>Event Date:</strong>
-    ${
-        event.event_code === "EVT020"
-            ? "8–9 April 2027 (Time: To Be Announced)"
-            : formatDate(event.start_at)
-    }
-</p>
-
-        <p>
-            <strong>Registration Deadline:</strong>
-            ${
-                deadlineValid
-                    ? formatDate(event.registration_deadline)
-                    : "Not specified"
-            }
-        </p>
-
-        <p>
-            <strong>Status:</strong>
-            ${
-                registrationOpen
-                    ? "Registration Open"
-                    : "Registration Closed"
-            }
-        </p>
-
-        <button
-            type="button"
-            class="view-event-btn"
-            data-event-id="${escapeHTML(event.id)}"
-        >
-            View Details
-        </button>
-
-        ${
-            registrationURL && registrationOpen
-                ? `
-                    <a
-                        href="${escapeHTML(registrationURL)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Register for Event
-                    </a>
-                `
-                : ""
-        }
-
-    </article>
-
-`;
+        const eventDateLabel =
+            event.event_code === "EVT020"
+                ? "8–9 April 2027 (Time: To Be Announced)"
+                : formatDate(event.start_at);
 
 
+        eventHTML += `
 
-        if (
-            deadlineValid &&
-            deadline >= now
-        ) {
+            <article class="event-card">
+
+                <h4>${escapeHTML(event.title)}</h4>
+
+                <p>
+                    ${escapeHTML(
+                        event.description || "No description available."
+                    )}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    ${escapeHTML(event.venue)}
+                </p>
+
+                <p>
+                    <strong>Event Date:</strong>
+                    ${escapeHTML(eventDateLabel)}
+                </p>
+
+                <p>
+                    <strong>Registration Deadline:</strong>
+                    ${
+                        deadlineValid
+                            ? escapeHTML(formatDate(event.registration_deadline))
+                            : "Not specified"
+                    }
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${
+                        registrationOpen
+                            ? "Registration Open"
+                            : "Registration Closed"
+                    }
+                </p>
+
+                <button
+                    type="button"
+                    class="view-event-btn"
+                    data-event-id="${escapeHTML(event.id)}"
+                >
+                    View Details
+                </button>
+
+                ${
+                    registrationURL && registrationOpen
+                        ? `
+                            <a
+                                href="${escapeHTML(registrationURL)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Register for Event
+                            </a>
+                        `
+                        : ""
+                }
+
+            </article>
+
+        `;
+
+
+        if (deadlineValid && deadline >= now) {
 
             reminderHTML += `
 
@@ -920,7 +1684,7 @@ eventHTML += `
 
                     <p>
                         Registration deadline:
-                        ${formatDate(event.registration_deadline)}
+                        ${escapeHTML(formatDate(event.registration_deadline))}
                     </p>
 
                 </div>
@@ -932,44 +1696,66 @@ eventHTML += `
     });
 
 
-
-
     eventsContainer.innerHTML = eventHTML;
-  // EVENT DETAILS POPUP
 
-const viewEventButtons =
-    eventsContainer.querySelectorAll(".view-event-btn");
 
-viewEventButtons.forEach(button => {
+    // EVENT DETAILS BUTTONS
 
-    button.addEventListener("click", function () {
+    const viewEventButtons =
+        eventsContainer.querySelectorAll(".view-event-btn");
 
-        const selectedEvent = relevantEvents.find(
-            event => String(event.id) === this.dataset.eventId
-        );
 
-        if (!selectedEvent) return;
+    viewEventButtons.forEach(button => {
 
-        document.getElementById("detailEventTitle").textContent =
-            selectedEvent.title || "Untitled Event";
+        button.addEventListener("click", function () {
 
-        document.getElementById("detailEventDescription").textContent =
-            selectedEvent.description || "No description available.";
+            const selectedEvent = relevantEvents.find(
+                event =>
+                    String(event.id) === this.dataset.eventId
+            );
 
-        document.getElementById("detailEventDate").textContent =
-            formatDate(selectedEvent.start_at);
 
-        document.getElementById("detailEventVenue").textContent =
-            selectedEvent.venue || "Not specified";
+            if (!selectedEvent) return;
 
-        document.getElementById("detailEventOrganiser").textContent =
-            selectedEvent.organiser || "Not specified";
 
-        document.getElementById("eventDetailsModal").hidden = false;
+            const detailTitle = getElement("detailEventTitle");
+            const detailDescription = getElement("detailEventDescription");
+            const detailDate = getElement("detailEventDate");
+            const detailVenue = getElement("detailEventVenue");
+            const detailOrganiser = getElement("detailEventOrganiser");
+
+
+            if (detailTitle) {
+                detailTitle.textContent =
+                    selectedEvent.title || "Untitled Event";
+            }
+
+            if (detailDescription) {
+                detailDescription.textContent =
+                    selectedEvent.description || "No description available.";
+            }
+
+            if (detailDate) {
+                detailDate.textContent =
+                    formatDate(selectedEvent.start_at);
+            }
+
+            if (detailVenue) {
+                detailVenue.textContent =
+                    selectedEvent.venue || "Not specified";
+            }
+
+            if (detailOrganiser) {
+                detailOrganiser.textContent =
+                    selectedEvent.organiser || "Not specified";
+            }
+
+
+            setHidden(eventDetailsModal, false);
+
+        });
 
     });
-
-});
 
 
     remindersContainer.innerHTML =
@@ -979,9 +1765,167 @@ viewEventButtons.forEach(button => {
 }
 
 
-// 12. SHOW DASHBOARD
+// 20. STUDENT DASHBOARD NAVIGATION
+
+const navLinks =
+    document.querySelectorAll(".nav-link");
+
+
+function showPage(page) {
+
+    setHidden(dashboardHome, false);
+
+    setHidden(
+        dashboardBanner,
+        page !== "dashboardHome"
+    );
+
+    setHidden(
+        dashboardOverview,
+        page !== "dashboardHome"
+    );
+
+    setHidden(
+        profileSection,
+        page !== "profileSection"
+    );
+
+    setHidden(
+        eventsSection,
+        page !== "eventsSection"
+    );
+
+    setHidden(
+        remindersSection,
+        page !== "remindersSection"
+    );
+
+
+    navLinks.forEach(link => {
+
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + page
+        );
+
+    });
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+navLinks.forEach(link => {
+
+    link.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        const page =
+            this.getAttribute("href").substring(1);
+
+        showPage(page);
+
+    });
+
+});
+
+
+// 21. ADMIN DASHBOARD NAVIGATION
+
+const adminNavLinks =
+    document.querySelectorAll(".admin-nav-link");
+
+
+function showAdminPage(page) {
+
+    const adminPages = [
+        "adminOverview",
+        "adminStudents",
+        "adminEvents"
+    ];
+
+
+    adminPages.forEach(pageId => {
+
+        const pageElement = getElement(pageId);
+
+        if (pageElement) {
+
+            pageElement.hidden =
+                pageId !== page;
+
+        }
+
+    });
+
+
+    adminNavLinks.forEach(link => {
+
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + page
+        );
+
+    });
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+adminNavLinks.forEach(link => {
+
+    link.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        const page =
+            this.getAttribute("href").substring(1);
+
+        showAdminPage(page);
+
+    });
+
+});
+
+
+// 22. DASHBOARD SHORTCUT NAVIGATION
+
+const shortcutLinks =
+    document.querySelectorAll(".dashboard-shortcut[href]");
+
+
+shortcutLinks.forEach(link => {
+
+    link.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        const page =
+            this.getAttribute("href").substring(1);
+
+        showPage(page);
+
+    });
+
+});
+
+
+// 23. SHOW DASHBOARD AFTER LOGIN
 
 async function showDashboard(user) {
+
+    if (!user) return;
+
 
     if (handledSessionUserId === user.id) {
         return;
@@ -993,216 +1937,94 @@ async function showDashboard(user) {
 
     try {
 
-        registrationSection.hidden = true;
+        setHidden(registrationSection, true);
 
-        dashboard.hidden = false;
+        setHidden(dashboard, false);
 
 
-        // Check whether the logged-in user is an admin.
+        // CHECK ADMIN ROLE
 
-await checkAdminRole(user);
+        await checkAdminRole(user);
 
-if (isAdminUser) {
-    await loadAdminOverview();
-    await loadAdminStudents();
-    await loadAdminEvents();
-    registrationSection.hidden = true;
-    dashboard.hidden = false;
 
-    adminDashboard.hidden = false;
-    adminMenuLabel.hidden = false;
-    adminNavigation.hidden = false;
+        // ADMIN DASHBOARD
 
-    dashboardBanner.hidden = true;
-    dashboardOverview.hidden = true;
+        if (isAdminUser) {
 
-    profileSection.hidden = true;
-    eventsSection.hidden = true;
-    remindersSection.hidden = true;
+            setHidden(adminDashboard, false);
+            setHidden(adminMenuLabel, false);
+            setHidden(adminNavigation, false);
 
-    studentWelcome.textContent =
-        `Welcome to UniVerse, ${currentAdminRole}!`;
 
-    document.querySelector(".topbar-profile p").textContent =
-        currentAdminRole.toUpperCase();
-    showAdminPage("adminOverview");
-    return;
-}
-// ADD NEW EVENT
+            setHidden(dashboardBanner, true);
+            setHidden(dashboardOverview, true);
 
-const adminEventForm =
-    document.getElementById("adminEventForm");
+            setHidden(profileSection, true);
+            setHidden(eventsSection, true);
+            setHidden(remindersSection, true);
 
-adminEventForm.addEventListener("submit", async function(event) {
 
-    event.preventDefault();
+            if (studentWelcome) {
 
-    const submitButton =
-        adminEventForm.querySelector('button[type="submit"]');
+                studentWelcome.textContent =
+                    `Welcome to UniVerse, ${currentAdminRole}!`;
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Adding Event...";
+            }
 
-    try {
 
-        const eventData = {
+            const topbarProfile =
+                document.querySelector(".topbar-profile p");
 
-            title: document.getElementById("adminEventTitle").value.trim(),
+            if (topbarProfile) {
 
-            description: document.getElementById("adminEventDescription").value.trim(),
+                topbarProfile.textContent =
+                    currentAdminRole.toUpperCase();
 
-            branch: document.getElementById("adminEventBranch").value.trim(),
+            }
 
-            study_year: document.getElementById("adminEventYear").value.trim(),
 
-            venue: document.getElementById("adminEventVenue").value.trim(),
+            await loadAdminOverview();
 
-            start_at: new Date(
-                document.getElementById("adminEventStart").value
-            ).toISOString(),
+            await loadAdminStudents();
 
-            end_at: document.getElementById("adminEventEnd").value
-                ? new Date(document.getElementById("adminEventEnd").value).toISOString()
-                : null,
+            await loadAdminEvents();
 
-            registration_deadline: document.getElementById("adminEventDeadline").value
-                ? new Date(document.getElementById("adminEventDeadline").value).toISOString()
-                : null,
 
-            registration_url:
-                document.getElementById("adminEventUrl").value.trim() || null
+            showAdminPage("adminOverview");
 
-        };
 
-        if (
-            eventData.end_at &&
-            new Date(eventData.end_at) <= new Date(eventData.start_at)
-        ) {
-            throw new Error("Event end time must be after its start time.");
-        }
+            console.log("Admin dashboard loaded successfully.");
 
-        const { error } = await supabaseClient
-            .from("events")
-            .insert([eventData]);
-
-        if (error) {
-            throw error;
-        }
-
-        alert("Event added successfully!");
-
-        adminEventForm.reset();
-
-        await loadAdminEvents();
-        await loadAdminOverview();
-
-    } catch (error) {
-
-        console.error("Add event error:", error);
-
-        alert(error.message || "Unable to add event.");
-
-    } finally {
-
-        submitButton.disabled = false;
-        submitButton.textContent = "Add Event";
-
-    }
-
-});
-// ADMIN EVENT MANAGEMENT
-
-async function loadAdminEvents() {
-
-    try {
-
-        const { data, error } = await supabaseClient
-            .from("events")
-            .select(`
-                id,
-                title,
-                description,
-                branch,
-                study_year,
-                venue,
-                start_at,
-                end_at,
-                registration_deadline,
-                registration_url,
-                status
-            `)
-            .order("start_at", { ascending: true });
-
-        if (error) {
-            throw error;
-        }
-
-        if (!data || data.length === 0) {
-            adminEventsContainer.textContent =
-                "No events found.";
             return;
+
         }
 
-        adminEventsContainer.innerHTML = "";
 
-        data.forEach(event => {
+        // REGULAR STUDENT DASHBOARD
 
-            const eventCard = document.createElement("div");
-            eventCard.className = "dashboard-shortcut";
-
-            const title = document.createElement("h3");
-            title.textContent = event.title || "Untitled Event";
-
-            const details = document.createElement("p");
-
-            details.textContent =
-                `Venue: ${event.venue || "N/A"} | ` +
-                `Branch: ${event.branch || "N/A"} | ` +
-                `Year: ${event.study_year || "N/A"} | ` +
-                `Status: ${event.status || "N/A"}`;
-
-            eventCard.append(title, details);
-            adminEventsContainer.appendChild(eventCard);
-
-        });
-
-    } catch (error) {
-
-        console.error("Admin event loading error:", error);
-
-        adminEventsContainer.textContent =
-            "Unable to load events.";
-
-    }
-
-}
-// Regular student login continues below.
-
-adminDashboard.hidden = true;
-adminMenuLabel.hidden = true;
-adminNavigation.hidden = true;
-
-// Save registration details if available.
-
-await saveStudentProfile(user);
-console.log("Step 1: Profile saving completed.");
+        setHidden(adminDashboard, true);
+        setHidden(adminMenuLabel, true);
+        setHidden(adminNavigation, true);
 
 
-        // Fetch profile from Supabase.
+        await saveStudentProfile(user);
+
 
         const profile = await getStudentProfile(user);
-     console.log("Step 2: Profile fetching completed.", profile);
+
 
         if (!profile) {
 
-            dashboard.hidden = true;
+            setHidden(dashboard, true);
 
-            registrationSection.hidden = false;
+            setHidden(registrationSection, false);
+
 
             showMessage(
                 "Student profile not found. Please register first or contact support.",
                 true
             );
+
 
             handledSessionUserId = null;
 
@@ -1219,26 +2041,24 @@ console.log("Step 1: Profile saving completed.");
         await loadEvents(profile);
 
 
-        console.log(
-            "Student dashboard loaded successfully."
-        );
+        showPage("dashboardHome");
+
+
+        console.log("Student dashboard loaded successfully.");
 
 
     } catch (error) {
 
-        console.error(
-            "Dashboard error:",
-            error
-        );
+        console.error("Dashboard error:", error);
 
 
-        dashboard.hidden = true;
+        setHidden(dashboard, true);
 
-        registrationSection.hidden = false;
+        setHidden(registrationSection, false);
+
 
         showMessage(
-            error.message ||
-            "Unable to load your dashboard.",
+            error.message || "Unable to load your dashboard.",
             true
         );
 
@@ -1250,15 +2070,12 @@ console.log("Step 1: Profile saving completed.");
 }
 
 
-// 13. AUTHENTICATION SESSION LISTENER
+// 24. AUTHENTICATION SESSION LISTENER
 
 supabaseClient.auth.onAuthStateChange(
-    async function (event, session) {
+    function (event, session) {
 
         if (session?.user) {
-
-            // Avoid running Supabase queries directly
-            // inside the authentication callback.
 
             setTimeout(() => {
                 showDashboard(session.user);
@@ -1266,22 +2083,20 @@ supabaseClient.auth.onAuthStateChange(
 
         } else {
 
-    handledSessionUserId = null;
+            handledSessionUserId = null;
 
-    currentProfile = null;
-    currentAdminRole = null;
-    isAdminUser = false;
+            currentProfile = null;
+            currentAdminRole = null;
+            isAdminUser = false;
 
-    adminDashboard.hidden = true;
-    adminMenuLabel.hidden = true;
-    adminNavigation.hidden = true;
 
-    dashboard.hidden = true;
+            setHidden(adminDashboard, true);
+            setHidden(adminMenuLabel, true);
+            setHidden(adminNavigation, true);
 
-    registrationSection.hidden = false;
-}
+            setHidden(dashboard, true);
 
-            registrationSection.hidden = false;
+            setHidden(registrationSection, false);
 
         }
 
@@ -1289,7 +2104,7 @@ supabaseClient.auth.onAuthStateChange(
 );
 
 
-// 14. CHECK EXISTING SESSION
+// 25. CHECK EXISTING SESSION
 
 async function checkExistingSession() {
 
@@ -1319,213 +2134,123 @@ async function checkExistingSession() {
 }
 
 
-// 15. LOGOUT
+// 26. LOGOUT
 
-logoutBtn.addEventListener(
-    "click",
-    async function () {
+if (logoutBtn) {
 
-        logoutBtn.disabled = true;
+    logoutBtn.addEventListener(
+        "click",
+        async function () {
 
-        logoutBtn.textContent = "Logging out...";
+            logoutBtn.disabled = true;
 
-
-        try {
-
-            const { error } =
-                await supabaseClient.auth.signOut();
+            logoutBtn.textContent = "Logging out...";
 
 
-            if (error) {
-                throw error;
+            try {
+
+                const { error } =
+                    await supabaseClient.auth.signOut();
+
+
+                if (error) {
+                    throw error;
+                }
+
+
+                currentProfile = null;
+
+                currentAdminRole = null;
+
+                isAdminUser = false;
+
+                handledSessionUserId = null;
+
+
+                setHidden(adminDashboard, true);
+                setHidden(adminMenuLabel, true);
+                setHidden(adminNavigation, true);
+
+                setHidden(dashboard, true);
+
+                setHidden(registrationSection, false);
+
+
+                setHidden(otpBox, true);
+
+                setHidden(registerBox, false);
+                setHidden(loginBox, true);
+
+
+                registrationForm?.reset();
+
+                loginForm?.reset();
+
+                otpForm?.reset();
+
+
+                pendingOtpEmail = "";
+                pendingOtpMode = "";
+
+
+                showMessage(
+                    "You have successfully logged out."
+                );
+
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                showMessage(
+                    error.message || "Logout failed.",
+                    true
+                );
+
+
+            } finally {
+
+                logoutBtn.disabled = false;
+
+                logoutBtn.textContent = "Logout";
+
             }
 
+        }
+    );
 
-            currentProfile = null;
-
-currentAdminRole = null;
-isAdminUser = false;
-
-handledSessionUserId = null;
-
-adminDashboard.hidden = true;
-adminMenuLabel.hidden = true;
-adminNavigation.hidden = true;
+}
 
 
-            dashboard.hidden = true;
+// 27. CLOSE EVENT DETAILS POPUP
 
-            registrationSection.hidden = false;
+if (closeEventModal && eventDetailsModal) {
 
-            registerBox.hidden = false;
+    closeEventModal.addEventListener("click", function () {
 
-            loginBox.hidden = true;
+        eventDetailsModal.hidden = true;
 
-            registrationForm.reset();
-
-            loginForm.reset();
-
-            showMessage("You have successfully logged out.");
+    });
 
 
-        } catch (error) {
+    eventDetailsModal.addEventListener(
+        "click",
+        function (event) {
 
-            showMessage(
-                error.message || "Logout failed.",
-                true
-            );
+            if (event.target === eventDetailsModal) {
 
-        } finally {
+                eventDetailsModal.hidden = true;
 
-            logoutBtn.disabled = false;
-
-            logoutBtn.textContent = "Logout";
+            }
 
         }
+    );
 
-    }
-);
+}
 
 
-// 16. START APPLICATION
+// 28. START APPLICATION
 
 checkExistingSession();
 
-
-// SIDEBAR PAGE NAVIGATION
-
-// SIDEBAR PAGE NAVIGATION
-
-const navLinks = document.querySelectorAll(".nav-link");
-
-const dashboardHome = document.getElementById("dashboardHome");
-const dashboardBanner = document.querySelector(".dashboard-banner");
-const dashboardOverview = document.getElementById("dashboardOverview");
-
-const profileSection = document.getElementById("profileSection");
-const eventsSection = document.getElementById("eventsSection");
-const remindersSection = document.getElementById("remindersSection");
-
-function showPage(page) {
-
-    dashboardHome.hidden = false;
-
-    dashboardBanner.hidden = page !== "dashboardHome";
-    dashboardOverview.hidden = page !== "dashboardHome";
-    profileSection.hidden = page !== "profileSection";
-    eventsSection.hidden = page !== "eventsSection";
-    remindersSection.hidden = page !== "remindersSection";
-
-    navLinks.forEach(link => {
-        link.classList.toggle(
-            "active",
-            link.getAttribute("href") === "#" + page
-        );
-    });
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-navLinks.forEach(link => {
-
-    link.addEventListener("click", function(event) {
-
-        event.preventDefault();
-
-        const page = this.getAttribute("href").substring(1);
-
-        showPage(page);
-
-    });
-
-});
-
-
-// ADMIN DASHBOARD NAVIGATION
-
-const adminNavLinks =
-    document.querySelectorAll(".admin-nav-link");
-
-function showAdminPage(page) {
-
-    const adminPages = [
-        "adminOverview",
-        "adminStudents",
-        "adminEvents"
-    ];
-
-    adminPages.forEach(pageId => {
-        document.getElementById(pageId).hidden =
-            pageId !== page;
-    });
-
-    adminNavLinks.forEach(link => {
-        link.classList.toggle(
-            "active",
-            link.getAttribute("href") === "#" + page
-        );
-    });
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-adminNavLinks.forEach(link => {
-
-    link.addEventListener("click", function(event) {
-
-        event.preventDefault();
-
-        const page = this.getAttribute("href").substring(1);
-
-        showAdminPage(page);
-
-    });
-
-});
-
-
-// DASHBOARD SHORTCUT NAVIGATION
-
-const shortcutLinks =
-    document.querySelectorAll(".dashboard-shortcut");
-
-shortcutLinks.forEach(link => {
-
-    link.addEventListener("click", function(event) {
-
-        event.preventDefault();
-
-        const page = this.getAttribute("href").substring(1);
-
-        showPage(page);
-
-    });
-
-});
-
-showPage("dashboardHome");
-
-
-// CLOSE EVENT DETAILS POPUP
-
-const eventDetailsModal =
-    document.getElementById("eventDetailsModal");
-
-const closeEventModal =
-    document.getElementById("closeEventModal");
-
-closeEventModal.addEventListener("click", function () {
-    eventDetailsModal.hidden = true;
-});
-
-eventDetailsModal.addEventListener("click", function (event) {
-    if (event.target === eventDetailsModal) {
-        eventDetailsModal.hidden = true;
-    }
-});
+console.log("UniVerse application initialized successfully.");
